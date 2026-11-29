@@ -1,0 +1,16 @@
+
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+h1, p {
+    display: none;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
