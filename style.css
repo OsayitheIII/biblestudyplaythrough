@@ -1,0 +1,153 @@
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #17251b;
+    font-family: Georgia, serif;
+    touch-action: none;
+}
+
+canvas {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    touch-action: none;
+}
+
+button {
+    cursor: pointer;
+    touch-action: none;
+}
+
+#startScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: linear-gradient(135deg, #173d2b, #101b16);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    text-align: center;
+}
+
+#startScreen h1 {
+    color: #f5d27a;
+    font-size: 38px;
+}
+
+#startButton {
+    padding: 17px 40px;
+    margin-top: 30px;
+    border: 2px solid #f5d27a;
+    border-radius: 8px;
+    background: #b58a42;
+    color: white;
+    font-size: 20px;
+}
+
+#gameUI {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+#questBox {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    width: 210px;
+    padding: 12px;
+    color: white;
+    background: #17291bdc;
+    border: 1px solid #d6b45b;
+    border-radius: 10px;
+}
+
+#questBox h2 {
+    color: #f5d27a;
+    margin: 0 0 8px;
+}
+
+#questBox p {
+    margin: 6px 0;
+}
+
+#questProgress {
+    color: #f5d27a;
+}
+
+/* MESSAGE */
+#message {
+    display: none;
+    position: fixed;
+    top: 115px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 13px 18px;
+    background: #17291bef;
+    color: white;
+    border: 1px solid #d6b45b;
+    border-radius: 10px;
+    text-align: center;
+    width: 85%;
+}
+
+/* ROBLOX-STYLE JOYSTICK */
+#joystick {
+    position: fixed;
+    bottom: 28px;
+    left: 28px;
+    width: 145px;
+    height: 145px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    border: 2px solid rgba(255,255,255,0.55);
+    touch-action: none;
+    pointer-events: auto;
+    z-index: 6;
+}
+
+#stick {
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    left: 39px;
+    top: 39px;
+    border-radius: 50%;
+    background: linear-gradient(#eeeeee, #aaa89d);
+    border: 2px solid white;
+    box-shadow: 0 3px 9px #0008;
+    pointer-events: none;
+}
+
+/* INTERACT BUTTON ABOVE JOYSTICK */
+#interact {
+    position: fixed;
+    left: 65px;
+    bottom: 190px;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: linear-gradient(#e9bd61, #a97728);
+    color: white;
+    border: 3px solid #ffe4a0;
+    font-size: 11px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px #0008;
+    pointer-events: auto;
+    z-index: 7;
+}
+
+#interact:active {
+    transform: scale(0.92);
+}
