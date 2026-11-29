@@ -1,0 +1,148 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Georgia, serif;
+    background: #14251b;
+}
+
+canvas {
+    display: block;
+}
+
+#startScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: linear-gradient(#163d31aa, #101b13dd),
+                linear-gradient(135deg, #47834a, #14251b);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+}
+
+#startScreen h1 {
+    font-size: 42px;
+    color: #f5d27a;
+    text-shadow: 2px 3px 8px black;
+}
+
+#startScreen p {
+    letter-spacing: 4px;
+}
+
+button {
+    cursor: pointer;
+    touch-action: none;
+    font-family: Georgia, serif;
+}
+
+#startButton {
+    margin-top: 35px;
+    padding: 17px 40px;
+    background: #c99b45;
+    border: 2px solid #f5d27a;
+    border-radius: 8px;
+    color: #201607;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+#gameUI {
+    display: none;
+}
+
+#questBox {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    padding: 12px;
+    width: 220px;
+    color: white;
+    background: #17291bdc;
+    border: 1px solid #d6b45b;
+    border-radius: 10px;
+}
+
+#questBox h2 {
+    color: #f5d27a;
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+#questBox p {
+    margin: 5px 0;
+}
+
+#questProgress {
+    color: #f5d27a;
+}
+
+#message {
+    position: fixed;
+    top: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    background: #17291be8;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    display: none;
+    max-width: 85%;
+}
+
+#controls {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    display: grid;
+    grid-template-columns: 55px 55px 55px;
+    gap: 5px;
+}
+
+#controls button {
+    padding: 13px;
+    font-size: 22px;
+    border: 0;
+    border-radius: 10px;
+    background: #ffffffcc;
+}
+
+#forward {
+    grid-column: 2;
+}
+
+#left {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+#back {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+#right {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+#interact {
+    position: fixed;
+    bottom: 45px;
+    right: 20px;
+    padding: 16px;
+    border: 2px solid #f5d27a;
+    border-radius: 50%;
+    background: #b78a38;
+    color: white;
+    font-weight: bold;
+}
