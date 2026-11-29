@@ -823,6 +823,31 @@ function animateAnimals(delta) {
 }
 
 function animate() {
+ function movePlayer(dx, dz) {
+    const nextX = player.position.x + dx;
+    const nextZ = player.position.z + dz;
+
+    const colliders = [...treeColliders, ...rockColliders];
+
+    function blocked(x, z) {
+        return colliders.some(object => {
+            return Math.hypot(
+                x - object.x,
+                z - object.z
+            ) < object.radius + 0.65;
+        });
+    }
+
+    // Check each axis separately so the player
+    // can slide around obstacles.
+    if (!blocked(nextX, player.position.z)) {
+        player.position.x = nextX;
+    }
+
+    if (!blocked(player.position.x, nextZ)) {
+        player.position.z = nextZ;
+    }
+ }
     requestAnimationFrame(animate);
 
     const delta = Math.min(clock.getDelta(), 0.05);
@@ -844,8 +869,7 @@ function animate() {
             const moveX = forwardX * -joyY + rightX * joyX;
             const moveZ = forwardZ * -joyY + rightZ * joyX;
 
-            player.position.x += moveX * 7 * delta;
-            player.position.z += moveZ * 7 * delta;
+            movePlayer(moveX * 7 * delta, moveZ * 7 * delta);
 
             player.rotation.y = Math.atan2(moveX, moveZ);
 
