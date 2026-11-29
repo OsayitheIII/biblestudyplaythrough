@@ -1,4 +1,4 @@
-
+9
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
 // =====================================
@@ -906,14 +906,17 @@ interactButton.addEventListener("click", () => {
 
 let started = false;
 
-document.getElementById("startButton").addEventListener("click", () => {
+const startButton = document.getElementById("startButton");
+const startScreen = document.getElementById("startScreen");
+
+startButton.onclick = function () {
     started = true;
 
-    document.getElementById("startScreen").style.display = "none";
+    startScreen.style.display = "none";
     gameUI.style.display = "block";
 
     showMessage("Welcome to the Garden of Eden!");
-});
+};
 
 // =====================================
 // ANIMAL MOVEMENT
