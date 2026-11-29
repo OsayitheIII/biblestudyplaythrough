@@ -1,4 +1,4 @@
-
+h
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
 // ==========================================
@@ -1417,18 +1417,16 @@ function updateAmbientSounds() {
 let started = false;
 
 const startButton = document.getElementById("startButton");
+const startScreen = document.getElementById("startScreen");
 
-if (startButton) {
-    startButton.addEventListener("click", () => {
-        started = true;
+startButton.onclick = function () {
+    started = true;
 
-        if (startScreen) startScreen.style.display = "none";
-        if (gameUI) gameUI.style.display = "block";
+    startScreen.style.display = "none";
+    gameUI.style.display = "block";
 
-        startAmbientSounds();
-        showMessage("Welcome to the Garden of Eden!");
-    });
-}
+    showMessage("Welcome to the Garden of Eden!");
+};
 
 // ==========================================
 // ANIMATION
