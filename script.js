@@ -1,4 +1,4 @@
-
+6
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 // ==========================================
@@ -822,8 +822,7 @@ function animateAnimals(delta) {
     }
 }
 
-function animate() {
- function movePlayer(dx, dz) {
+function movePlayer(dx, dz) {
     const nextX = player.position.x + dx;
     const nextZ = player.position.z + dz;
 
@@ -847,7 +846,8 @@ function animate() {
     if (!blocked(player.position.x, nextZ)) {
         player.position.z = nextZ;
     }
- }
+}
+function animate() {
     requestAnimationFrame(animate);
 
     const delta = Math.min(clock.getDelta(), 0.05);
