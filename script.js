@@ -375,8 +375,8 @@ renderer.domElement.addEventListener("pointerdown", event => {
 renderer.domElement.addEventListener("pointermove", event => {
     if (event.pointerId !== cameraPointer) return;
 
-    cameraAngle -= (event.clientX - lastX) * 0.008;
-    cameraHeight -= (event.clientY - lastY) * 0.025;
+    cameraAngle -= (event.clientX - lastX) * 0.018;
+    cameraHeight -= (event.clientY - lastY) * 0.045;
 
     cameraHeight = THREE.MathUtils.clamp(cameraHeight, 3, 12);
 
