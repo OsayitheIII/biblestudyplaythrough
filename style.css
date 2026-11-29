@@ -151,3 +151,23 @@ button {
 #interact:active {
     transform: scale(0.92);
 }
+#jump {
+    position: fixed;
+    right: 30px;
+    bottom: 55px;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: linear-gradient(#8bc9e8, #347ba8);
+    color: white;
+    border: 3px solid #d9f3ff;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px #0008;
+    pointer-events: auto;
+    z-index: 7;
+}
+
+#jump:active {
+    transform: scale(0.9);
+}
