@@ -170,6 +170,8 @@ function createTree(x, z, size = 1, special = false) {
     scene.add(group);
     return group;
 }
+const treeColliders = [];
+const rockColliders = [];
 
 // General forest
 for (let i = 0; i < 190; i++) {
