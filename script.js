@@ -167,8 +167,15 @@ function createTree(x, z, size = 1, special = false) {
     }
 
     group.position.set(x, 0, z);
-    scene.add(group);
-    return group;
+scene.add(group);
+
+treeColliders.push({
+    x: x,
+    z: z,
+    radius: 0.85 * size
+});
+
+return group;
 }
 const treeColliders = [];
 const rockColliders = [];
