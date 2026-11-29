@@ -3116,3 +3116,249 @@ if (interactButton) {
 // -----------------------------
 
 const oldAnimate = animate;
+// =====================================================
+// CHAPTER 2 FIXES: GEOMETRY, MOVEMENT AND SURVIVAL LOOP
+// =====================================================
+
+// Geometry constructor fixes.
+// These functions are hoisted, so they also work in the
+// resource pickup and building functions above.
+
+function CylinderGeometry(...args) {
+    return new THREE.CylinderGeometry(...args);
+}
+
+function SphereGeometry(...args) {
+    return new THREE.SphereGeometry(...args);
+}
+
+function ConeGeometry(...args) {
+    return new THREE.ConeGeometry(...args);
+}
+
+function BoxGeometry(...args) {
+    return new THREE.BoxGeometry(...args);
+}
+
+
+// Keep the original Eden animation running.
+const oldAnimate = animate;
+
+// Use a separate clock so the original animation clock
+// does not consume the survival update's delta time.
+const survivalClock = new THREE.Clock();
+
+animate = function () {
+    // Run the original animation.
+    oldAnimate();
+
+    // Chapter 2 only runs after Adam and Eve leave Eden.
+    if (
+        !started ||
+        !survivalActive ||
+        dialoguePanel ||
+        endingActive
+    ) {
+        return;
+    }
+
+    const delta = Math.min(survivalClock.getDelta(), 0.05);
+
+    // ---------------------------------------------
+    // PLAYER MOVEMENT
+    // ---------------------------------------------
+
+    let forward = -joystickY;
+    let sideways = joystickX;
+
+    if (keys["w"] || keys["arrowup"]) forward += 1;
+    if (keys["s"] || keys["arrowdown"]) forward -= 1;
+    if (keys["a"] || keys["arrowleft"]) sideways -= 1;
+    if (keys["d"] || keys["arrowright"]) sideways += 1;
+
+    const inputLength = Math.hypot(forward, sideways);
+
+    if (inputLength > 1) {
+        forward /= inputLength;
+        sideways /= inputLength;
+    }
+
+    const moving = inputLength > 0.08;
+    const speed = 7;
+
+    if (moving) {
+        const moveX = (
+            -forward * Math.sin(cameraYaw) +
+            sideways * Math.cos(cameraYaw)
+        ) * speed * delta;
+
+        const moveZ = (
+            -forward * Math.cos(cameraYaw) -
+            sideways * Math.sin(cameraYaw)
+        ) * speed * delta;
+
+        movePlayer(moveX, moveZ);
+
+        player.rotation.y = Math.atan2(moveX, -moveZ);
+
+        // Walking animation.
+        arms[0].rotation.x = Math.sin(animationTime * 9) * 0.5;
+        arms[1].rotation.x = -Math.sin(animationTime * 9) * 0.5;
+
+        legs[0].rotation.x = Math.sin(animationTime * 9) * 0.6;
+        legs[1].rotation.x = -Math.sin(animationTime * 9) * 0.6;
+    } else {
+        arms.forEach(arm => {
+            arm.rotation.x *= 0.8;
+        });
+
+        legs.forEach(leg => {
+            leg.rotation.x *= 0.8;
+        });
+    }
+
+    // ---------------------------------------------
+    // JUMPING
+    // ---------------------------------------------
+
+    if (isJumping) {
+        player.position.y += verticalVelocity * delta;
+        verticalVelocity -= 20 * delta;
+
+        if (player.position.y <= 0) {
+            player.position.y = 0;
+            verticalVelocity = 0;
+            isJumping = false;
+        }
+    }
+
+    // ---------------------------------------------
+    // SURVIVAL SYSTEMS
+    // ---------------------------------------------
+
+    updateSurvival(delta, animationTime);
+
+    // ---------------------------------------------
+    // SURVIVAL OBJECTIVE ARROWS
+    // ---------------------------------------------
+
+    let objective = null;
+
+    // Quest 1: Explore the wilderness.
+    if (survivalQuest === 0) {
+        objective = {
+            x: 0,
+            z: 190
+        };
+    }
+
+    // Quests 2-4: Find the required resources.
+    if (
+        survivalQuest >= 1 &&
+        survivalQuest <= 3
+    ) {
+        const resourceTypes = [
+            "wood",
+            "stone",
+            "food"
+        ];
+
+        const requiredType = resourceTypes[survivalQuest - 1];
+
+        let nearestPickup = null;
+        let nearestDistance = Infinity;
+
+        for (const pickup of survivalPickups) {
+            if (
+                pickup.collected ||
+                pickup.type !== requiredType
+            ) {
+                continue;
+            }
+
+            const distance = Math.hypot(
+                pickup.group.position.x - player.position.x,
+                pickup.group.position.z - player.position.z
+            );
+
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestPickup = pickup.group.position;
+            }
+        }
+
+        if (nearestPickup) {
+            objective = {
+                x: nearestPickup.x,
+                z: nearestPickup.z
+            };
+        }
+    }
+
+    // Quest 5: Build a campfire.
+    if (survivalQuest === 4) {
+        objective = {
+            x: player.position.x,
+            z: player.position.z
+        };
+    }
+
+    // Quest 6: Build a shelter.
+    if (survivalQuest === 5) {
+        objective = {
+            x: player.position.x,
+            z: player.position.z
+        };
+    }
+
+    // Quest 7: Explore further into the desert.
+    if (survivalQuest === 6) {
+        objective = {
+            x: 0,
+            z: 350
+        };
+    }
+
+    if (
+        objective &&
+        survivalQuest < survivalQuests.length
+    ) {
+        questArrow.visible = true;
+
+        questArrow.position.set(
+            objective.x,
+            0.3 + Math.sin(animationTime * 3) * 0.2,
+            objective.z
+        );
+
+        // Keep the objective arrow pointing in one direction.
+        questArrow.rotation.y = 0;
+
+        const dx = objective.x - player.position.x;
+        const dz = objective.z - player.position.z;
+
+        if (Math.hypot(dx, dz) > 0.1) {
+            playerObjectiveArrow.rotation.y = Math.atan2(dx, dz);
+            playerObjectiveArrow.visible = true;
+        } else {
+            playerObjectiveArrow.visible = false;
+        }
+
+        playerObjectiveArrow.position.y =
+            3.5 + Math.sin(animationTime * 3) * 0.12;
+
+    } else {
+        questArrow.visible = false;
+        playerObjectiveArrow.visible = false;
+    }
+
+    // ---------------------------------------------
+    // UPDATE WORLD
+    // ---------------------------------------------
+
+    updateAreaName();
+    updateAmbientSounds();
+    updateCamera();
+
+    renderer.render(scene, camera);
+};
