@@ -1212,27 +1212,21 @@ function updateAmbientSounds() {
 // START BUTTON
 // ==========================================
 
+// START GAME
+
 let started = false;
 
 const startButton = document.getElementById("startButton");
+const startScreen = document.getElementById("startScreen");
 
-if (startButton) {
-    startButton.addEventListener("click", () => {
-        started = true;
+startButton.onclick = function () {
+    started = true;
 
-        if (startScreen) {
-            startScreen.style.display = "none";
-        }
+    startScreen.style.display = "none";
+    gameUI.style.display = "block";
 
-        if (gameUI) {
-            gameUI.style.display = "block";
-        }
-
-        startAmbientSounds();
-
-        showMessage("Welcome to the Garden of Eden!");
-    });
-}
+    showMessage("Welcome to the Garden of Eden!");
+};
 
 // ==========================================
 // ANIMATION LOOP
