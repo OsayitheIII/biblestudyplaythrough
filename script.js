@@ -1,4 +1,4 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+ǰimport * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
 // =====================================================
 // BIBLE ADVENTURE: GENESIS
@@ -3472,28 +3472,34 @@ function startGame(event) {
     );
 }
 
-if (startButton) {
-    startButton.style.position = "relative";
-    startButton.style.zIndex = "101";
-    startButton.style.pointerEvents = "auto";
-    startButton.style.touchAction = "manipulation";
+// FIXED MOBILE START BUTTON
 
-    startButton.addEventListener(
-        "pointerdown",
-        startGame
-    );
+const startScreenElement = document.getElementById("startScreen");
+const startGameButton = document.getElementById("startButton");
 
-    startButton.addEventListener(
-        "click",
-        startGame
-    );
+if (startScreenElement && startGameButton) {
+
+    startScreenElement.style.display = "flex";
+    startScreenElement.style.position = "fixed";
+    startScreenElement.style.inset = "0";
+    startScreenElement.style.zIndex = "9999";
+    startScreenElement.style.pointerEvents = "auto";
+
+    startGameButton.style.position = "relative";
+    startGameButton.style.zIndex = "10000";
+    startGameButton.style.pointerEvents = "auto";
+    startGameButton.style.touchAction = "manipulation";
+    startGameButton.style.cursor = "pointer";
+
+    startGameButton.addEventListener("pointerup", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        startGame();
+    });
 
 } else {
-    console.error(
-        "START GAME button not found. Check the HTML ID."
-    );
+    console.error("Start screen or start button could not be found.");
 }
-
 // =====================================================
 // MAIN ANIMATION LOOP
 // ONE LOOP FOR BOTH CHAPTERS
