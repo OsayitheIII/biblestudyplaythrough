@@ -4760,7 +4760,314 @@ function finishCainExileCutscene() {
     });
 }
 
+// =====================================================
+// PART 3: SETH AND THE ENDING
+// =====================================================
+
 // -----------------------------------------------------
-// END OF PART 2
-// PART 3 INTRODUCES SETH AND THE FINAL CUTSCENE
+// SETH CUTSCENE
+// -----------------------------------------------------
+
+function startSethCutscene() {
+    if (familyStoryStage !== 7) return;
+
+    removeFamilyStoryOverlay();
+
+    familyStoryCutsceneActive = true;
+    familyStoryCutsceneTime = 0;
+
+    if (cain) {
+        cain.visible = false;
+    }
+
+    if (seth) {
+        seth.visible = true;
+        seth.position.set(5, 0, 155);
+        seth.scale.setScalar(0.25);
+    }
+
+    createFamilyStoryOverlay(
+        "THE BIRTH OF SETH",
+        "Adam and Eve have another son, whom they name Seth. He is born after the loss of Abel."
+    );
+
+    if (familyStoryContinue) {
+        familyStoryContinue.addEventListener(
+            "click",
+            finishSethCutscene
+        );
+    }
+}
+
+// -----------------------------------------------------
+// FINISH SETH CUTSCENE
+// -----------------------------------------------------
+
+function finishSethCutscene() {
+    if (familyStoryStage !== 7) return;
+
+    familyStoryCutsceneActive = false;
+
+    removeFamilyStoryOverlay();
+
+    fadeStoryToBlack().then(async () => {
+        createFamilyStoryOverlay(
+            "A NEW GENERATION GROWS",
+            "Seth grows into a man and begins a new chapter in Adam and Eve's family."
+        );
+
+        if (seth) {
+            seth.visible = true;
+            seth.scale.setScalar(1);
+            seth.position.set(5, 0, 155);
+        }
+
+        if (eve) {
+            eve.visible = true;
+            eve.position.set(-3, 0, 155);
+        }
+
+        player.position.set(0, 0, 165);
+
+        if (familyStoryContinue) {
+            familyStoryContinue.addEventListener(
+                "click",
+                finishFamilyStory
+            );
+        }
+
+        await fadeStoryFromBlack();
+    });
+}
+
+// -----------------------------------------------------
+// FINAL STORY SCREEN
+// -----------------------------------------------------
+
+function finishFamilyStory() {
+    if (familyStoryFinaleShown) return;
+
+    familyStoryFinaleShown = true;
+    familyStoryCutsceneActive = false;
+
+    removeFamilyStoryOverlay();
+
+    fadeStoryToBlack().then(async () => {
+        if (seth) {
+            seth.visible = true;
+            seth.scale.setScalar(1);
+        }
+
+        createFamilyStoryOverlay(
+            "THE STORY CONTINUES",
+            "The family of Adam and Eve continues through Seth. A new generation begins, and the story of humanity carries on."
+        );
+
+        if (familyStoryContinue) {
+            familyStoryContinue.textContent = "FINISH";
+            familyStoryContinue.addEventListener(
+                "click",
+                showFamilyFinalMenu
+            );
+        }
+
+        await fadeStoryFromBlack();
+    });
+}
+
+// -----------------------------------------------------
+// FINAL MENU
+// -----------------------------------------------------
+
+function showFamilyFinalMenu() {
+    removeFamilyStoryOverlay();
+
+    if (storyFade) {
+        storyFade.style.opacity = "0";
+    }
+
+    familyStoryCutsceneActive = false;
+
+    if (survivalHUD) {
+        survivalHUD.style.display = "none";
+    }
+
+    if (gameUI) {
+        gameUI.style.display = "none";
+    }
+
+    if (questArrow) {
+        questArrow.visible = false;
+    }
+
+    if (playerObjectiveArrow) {
+        playerObjectiveArrow.visible = false;
+    }
+
+    const finalMenu = document.createElement("div");
+
+    Object.assign(finalMenu.style, {
+        position: "fixed",
+        inset: "0",
+        zIndex: "21000",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
+        padding: "25px",
+        boxSizing: "border-box",
+        background: "linear-gradient(145deg, #182d28, #293b2d 55%, #59452b)",
+        color: "white",
+        textAlign: "center",
+        fontFamily: "Georgia, serif"
+    });
+
+    const heading = document.createElement("h1");
+
+    heading.textContent = "BIBLE ADVENTURE";
+    heading.style.color = "#f5d27a";
+    heading.style.fontSize = "clamp(28px, 7vw, 48px)";
+    heading.style.textShadow = "0 3px 12px #000";
+    heading.style.marginBottom = "5px";
+
+    const subtitle = document.createElement("h2");
+
+    subtitle.textContent = "GENESIS";
+    subtitle.style.letterSpacing = "8px";
+    subtitle.style.fontSize = "20px";
+    subtitle.style.color = "#e5c16b";
+
+    const description = document.createElement("p");
+
+    description.textContent =
+        "You have completed the story of Eden, exile and the first family.";
+
+    Object.assign(description.style, {
+        maxWidth: "420px",
+        lineHeight: "1.7",
+        fontSize: "16px",
+        margin: "18px 0 30px"
+    });
+
+    function makeFinalButton(label, colour) {
+        const button = document.createElement("button");
+
+        button.textContent = label;
+
+        Object.assign(button.style, {
+            width: "min(280px, 85vw)",
+            padding: "16px",
+            margin: "9px",
+            borderRadius: "10px",
+            border: "2px solid #f5d27a",
+            background: colour,
+            color: "white",
+            fontSize: "16px",
+            fontWeight: "bold",
+            fontFamily: "Georgia, serif",
+            cursor: "pointer",
+            touchAction: "manipulation"
+        });
+
+        return button;
+    }
+
+    const restartButton = makeFinalButton(
+        "RESTART GAME",
+        "#a97728"
+    );
+
+    const menuButton = makeFinalButton(
+        "MAIN MENU",
+        "#416b4b"
+    );
+
+    restartButton.addEventListener("click", () => {
+        window.location.reload();
+    });
+
+    menuButton.addEventListener("click", () => {
+        // Reloading returns the game to its original title screen.
+        window.location.reload();
+    });
+
+    finalMenu.appendChild(heading);
+    finalMenu.appendChild(subtitle);
+    finalMenu.appendChild(description);
+    finalMenu.appendChild(restartButton);
+    finalMenu.appendChild(menuButton);
+
+    document.body.appendChild(finalMenu);
+}
+
+// -----------------------------------------------------
+// STORY QUEST ARROW TARGETS
+// -----------------------------------------------------
+
+function getFamilyStoryTarget() {
+    if (!familyStoryStarted) return null;
+
+    if (familyStoryStage === 1) {
+        return cain
+            ? { x: cain.position.x, z: cain.position.z }
+            : null;
+    }
+
+    if (familyStoryStage === 2) {
+        return abel
+            ? { x: abel.position.x, z: abel.position.z }
+            : null;
+    }
+
+    if (familyStoryStage === 3) {
+        return { x: 29, z: 187 };
+    }
+
+    if (familyStoryStage === 5) {
+        return cain
+            ? { x: cain.position.x, z: cain.position.z }
+            : null;
+    }
+
+    return null;
+}
+
+// -----------------------------------------------------
+// STORY QUEST LABELS
+// -----------------------------------------------------
+
+function updateFamilyStoryQuest() {
+    if (!familyStoryStarted) return;
+
+    const labels = {
+        1: "Speak to Cain at the oasis",
+        2: "Speak to Abel",
+        3: "Investigate the oasis",
+        4: "Discover what happened",
+        5: "Confront Cain",
+        6: "Cain is sent away",
+        7: "Discover the story of Seth"
+    };
+
+    const progress = {
+        1: "CHAPTER 3 - 1 / 6",
+        2: "CHAPTER 3 - 2 / 6",
+        3: "CHAPTER 3 - 3 / 6",
+        4: "CHAPTER 3 - 3 / 6",
+        5: "CHAPTER 3 - 4 / 6",
+        6: "CHAPTER 3 - 5 / 6",
+        7: "CHAPTER 3 - 6 / 6"
+    };
+
+    if (labels[familyStoryStage]) {
+        setFamilyStoryQuest(
+            labels[familyStoryStage],
+            progress[familyStoryStage]
+        );
+    }
+}
+
+// -----------------------------------------------------
+// END OF PART 3
+// PART 4 CONNECTS EVERYTHING TO YOUR EXISTING GAME
 // =====================================================
