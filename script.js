@@ -2856,23 +2856,91 @@ for (let i = 0; i < 3; i++) {
 
 // =====================================================
 // SURVIVAL HUD
+// FIXED: ALWAYS CREATED, BOTTOM-CENTRE, MOBILE FRIENDLY
 // =====================================================
 
-const survivalHUD = document.getElementById("survivalHUD");
+let survivalHUD = document.getElementById("survivalHUD");
 
-if (survivalHUD) {
-    Object.assign(survivalHUD.style, {
-        position: "fixed",
-        bottom: "max(20px, env(safe-area-inset-bottom))",
-        top: "auto",
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: "min(260px, calc(100vw - 32px))",
-        boxSizing: "border-box",
-        padding: "10px",
-        zIndex: "1000"
-    });
+if (!survivalHUD) {
+    survivalHUD = document.createElement("div");
+    survivalHUD.id = "survivalHUD";
+    document.body.appendChild(survivalHUD);
 }
+
+Object.assign(survivalHUD.style, {
+    position: "fixed",
+    left: "50%",
+    bottom: "max(12px, env(safe-area-inset-bottom))",
+    top: "auto",
+    right: "auto",
+    transform: "translateX(-50%)",
+    width: "min(290px, calc(100vw - 150px))",
+    minWidth: "190px",
+    maxWidth: "290px",
+    padding: "10px 12px",
+    boxSizing: "border-box",
+    background: "rgba(25, 22, 16, 0.92)",
+    border: "2px solid #e5c16b",
+    borderRadius: "12px",
+    color: "white",
+    fontFamily: "Georgia, serif",
+    fontSize: "13px",
+    lineHeight: "1.5",
+    textAlign: "center",
+    zIndex: "1000",
+    pointerEvents: "none",
+    display: "none"
+});
+
+// Create the HUD contents if they do not already exist.
+
+let healthElement = document.getElementById("health");
+let hungerElement = document.getElementById("hunger");
+let resourceElement = document.getElementById("resources");
+
+if (!healthElement) {
+    healthElement = document.createElement("div");
+    healthElement.id = "health";
+    survivalHUD.appendChild(healthElement);
+}
+
+if (!hungerElement) {
+    hungerElement = document.createElement("div");
+    hungerElement.id = "hunger";
+    survivalHUD.appendChild(hungerElement);
+}
+
+if (!resourceElement) {
+    resourceElement = document.createElement("div");
+    resourceElement.id = "resources";
+    survivalHUD.appendChild(resourceElement);
+}
+
+// =====================================================
+// SURVIVAL HUD UPDATE
+// =====================================================
+
+function updateSurvivalHUD() {
+    if (!survivalHUD) return;
+
+    survivalHUD.style.display =
+        survivalActive ? "block" : "none";
+
+    if (healthElement) {
+        healthElement.textContent =
+            `Health: ${Math.max(0, Math.round(survivalHealth))}`;
+    }
+
+    if (hungerElement) {
+        hungerElement.textContent =
+            `Hunger: ${Math.max(0, Math.round(survivalHunger))}`;
+    }
+
+    if (resourceElement) {
+        resourceElement.textContent =
+            `Wood: ${survivalResources.wood} | Stone: ${survivalResources.stone} | Food: ${survivalResources.food}`;
+    }
+                     }
 
 // =====================================================
 // SURVIVAL QUEST UI
