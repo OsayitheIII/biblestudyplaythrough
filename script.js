@@ -1387,12 +1387,11 @@ function createCutsceneOverlay(title, caption) {
         zIndex: "30",
         display: "flex",
         flexDirection: "column",
-        justifyContent: "flex-end",
+        justifyContent: "center",
         alignItems: "center",
         padding: "25px",
-        paddingBottom: "35px",
         boxSizing: "border-box",
-        background: "linear-gradient(transparent, rgba(0,0,0,0.72))",
+        background: "rgba(0,0,0,0.5)",
         color: "white",
         textAlign: "center",
         fontFamily: "Georgia, serif",
@@ -4221,4 +4220,10 @@ function createAbelClue() {
 
 // -----------------------------------------------------
 // INITIALISE STORY CHARACTERS
-// -------------------------------------------------
+// -----------------------------------------------------
+
+createCainAndAbel();
+createSeth();
+createAbelClue();
+
+// -
