@@ -5067,7 +5067,307 @@ function updateFamilyStoryQuest() {
     }
 }
 
-// -----------------------------------------------------
-// END OF PART 3
-// PART 4 CONNECTS EVERYTHING TO YOUR EXISTING GAME
 // =====================================================
+// PART 4: INTEGRATION WITH THE EXISTING GAME
+// =====================================================
+
+// -----------------------------------------------------
+// PRESERVE ORIGINAL FUNCTIONS
+// -----------------------------------------------------
+
+const originalUpdateSurvival = updateSurvival;
+const originalInteractWithSurvival = interactWithSurvival;
+const originalUpdatePlayerMovement = updatePlayerMovement;
+const originalUpdateJump = updateJump;
+
+// -----------------------------------------------------
+// STORY MOVEMENT CONTROL
+// -----------------------------------------------------
+
+updatePlayerMovement = function(delta, animationTime) {
+    if (familyStoryCutsceneActive) return;
+
+    originalUpdatePlayerMovement(delta, animationTime);
+};
+
+updateJump = function(delta) {
+    if (familyStoryCutsceneActive) return;
+
+    originalUpdateJump(delta);
+};
+
+// -----------------------------------------------------
+// CONNECT STORY TO SURVIVAL PROGRESSION
+// -----------------------------------------------------
+
+updateSurvival = function(delta, time) {
+
+    // Stop survival draining while story cutscenes play.
+    if (familyStoryCutsceneActive) return;
+
+    // Once the new chapter begins, survival is complete.
+    if (familyStoryStarted) {
+        animateStoryCharacter(cain, delta, 3);
+        animateStoryCharacter(abel, delta, 3);
+        animateStoryCharacter(seth, delta, 3);
+
+        updateFamilyStoryQuest();
+
+        return;
+    }
+
+    // Run the original survival system.
+    originalUpdateSurvival(delta, time);
+
+    // Begin the next chapter after the final survival quest.
+    if (
+        survivalActive &&
+        survivalQuest >= survivalQuests.length &&
+        !familyStoryStarted
+    ) {
+        beginFamilyStory();
+    }
+};
+
+// -----------------------------------------------------
+// STORY INTERACTION HANDLER
+// -----------------------------------------------------
+
+function handleFamilyStoryInteraction() {
+
+    if (!familyStoryStarted) return;
+
+    if (familyStoryCutsceneActive) return;
+
+    const cainDistance =
+        getStoryCharacterDistance(cain);
+
+    const abelDistance =
+        getStoryCharacterDistance(abel);
+
+    // STAGE 1: SPEAK TO CAIN
+
+    if (familyStoryStage === 1) {
+
+        if (cainDistance <= 5) {
+            speakToCain();
+        } else {
+            showMessage("Find Cain at the oasis.");
+        }
+
+        return;
+    }
+
+    // STAGE 2: SPEAK TO ABEL
+
+    if (familyStoryStage === 2) {
+
+        if (abelDistance <= 5) {
+            speakToAbel();
+        } else {
+            showMessage("Find Abel near the oasis.");
+        }
+
+        return;
+    }
+
+    // STAGE 3: INVESTIGATE THE OASIS
+
+    if (familyStoryStage === 3) {
+
+        const distance = distance2D(
+            player.position.x,
+            player.position.z,
+            29,
+            187
+        );
+
+        if (distance <= 5) {
+            discoverAbel();
+        } else {
+            showMessage(
+                "Look around the oasis for clues."
+            );
+        }
+
+        return;
+    }
+
+    // STAGE 5: CONFRONT CAIN
+
+    if (familyStoryStage === 5) {
+
+        if (cainDistance <= 5) {
+            confrontCain();
+        } else {
+            showMessage("Find Cain and speak to him.");
+        }
+
+        return;
+    }
+
+    showMessage(
+        "Continue the story to discover what happens next."
+    );
+}
+
+// -----------------------------------------------------
+// REPLACE SURVIVAL INTERACTION
+// -----------------------------------------------------
+
+interactWithSurvival = function() {
+
+    if (!survivalActive) return;
+
+    if (familyStoryStarted) {
+        handleFamilyStoryInteraction();
+        return;
+    }
+
+    originalInteractWithSurvival();
+};
+
+// -----------------------------------------------------
+// STORY QUEST ARROW AND PRESENTATION
+// -----------------------------------------------------
+
+function updateFamilyStoryPresentation() {
+
+    if (!familyStoryStarted) return;
+
+    updateFamilyStoryQuest();
+
+    const target = getFamilyStoryTarget();
+
+    if (
+        target &&
+        !familyStoryCutsceneActive &&
+        !dialoguePanel &&
+        !familyStoryFinaleShown
+    ) {
+
+        questArrow.visible = true;
+
+        questArrow.position.set(
+            target.x,
+            0.3 + Math.sin(animationTime * 3) * 0.2,
+            target.z
+        );
+
+        pointPlayerArrowAt(
+            target.x,
+            target.z
+        );
+
+        playerObjectiveArrow.visible = true;
+
+        playerObjectiveArrow.position.y =
+            3.5 + Math.sin(animationTime * 3) * 0.12;
+
+    } else {
+
+        questArrow.visible = false;
+        playerObjectiveArrow.visible = false;
+    }
+}
+
+// -----------------------------------------------------
+// MAKE STORY ARROWS UPDATE BEFORE RENDERING
+// -----------------------------------------------------
+
+const originalRendererRender = renderer.render.bind(renderer);
+
+renderer.render = function(renderScene, renderCamera) {
+
+    updateFamilyStoryPresentation();
+
+    originalRendererRender(
+        renderScene,
+        renderCamera
+    );
+};
+
+// -----------------------------------------------------
+// KEEP STORY CHARACTERS ANIMATED
+// -----------------------------------------------------
+
+function updateFamilyCharacters(delta) {
+
+    if (!familyStoryStarted) return;
+
+    if (!familyStoryCutsceneActive) {
+        animateStoryCharacter(cain, delta, 3);
+        animateStoryCharacter(abel, delta, 3);
+        animateStoryCharacter(seth, delta, 3);
+    }
+}
+
+// -----------------------------------------------------
+// STORY CHARACTER VISIBILITY
+// -----------------------------------------------------
+
+function hideAllStoryCharacters() {
+
+    if (cain) cain.visible = false;
+    if (abel) abel.visible = false;
+    if (seth) seth.visible = false;
+
+    if (storyClue) storyClue.visible = false;
+}
+
+// -----------------------------------------------------
+// FINAL SAFETY CHECKS
+// -----------------------------------------------------
+
+function checkFamilyStoryState() {
+
+    if (!familyStoryStarted) return;
+
+    if (familyStoryFinaleShown) {
+        questArrow.visible = false;
+        playerObjectiveArrow.visible = false;
+        return;
+    }
+
+    if (familyStoryCutsceneActive) {
+        questArrow.visible = false;
+        playerObjectiveArrow.visible = false;
+    }
+}
+
+// -----------------------------------------------------
+// WRAP THE EXISTING ANIMATION LOOP
+// -----------------------------------------------------
+
+// The original animation loop is already running.
+// This wrapper adds character animation without
+// creating another renderer or another animation loop.
+
+const originalUpdateAreaName = updateAreaName;
+
+updateAreaName = function() {
+
+    if (familyStoryStarted) {
+        if (familyStoryStage >= 1) {
+            lastArea = "THE OASIS";
+        }
+
+        return;
+    }
+
+    originalUpdateAreaName();
+};
+
+// -----------------------------------------------------
+// COMPLETE THE INTEGRATION
+// -----------------------------------------------------
+
+if (survivalHUD) {
+    survivalHUD.style.display = "none";
+}
+
+updateQuestUI();
+
+console.log(
+    "Bible Adventure: Genesis Chapter 3 successfully connected."
+);
