@@ -4005,3 +4005,455 @@ window.addEventListener("resize", () => {
 
     positionInteractButton();
 });
+
+// =====================================================
+// BIBLE ADVENTURE: GENESIS
+// CHAPTER 3 - CAIN, ABEL AND SETH
+// PART 1 OF 4: STORY FOUNDATION
+// =====================================================
+
+// -----------------------------------------------------
+// STORY STATE
+// -----------------------------------------------------
+
+let familyStoryStarted = false;
+let familyStoryStage = 0;
+let familyStoryCutsceneActive = false;
+let familyStoryCutsceneTime = 0;
+let familyStoryFinaleShown = false;
+
+let cain = null;
+let abel = null;
+let seth = null;
+
+let storyClue = null;
+let storyFade = null;
+let storyFadeBusy = false;
+
+let familyStoryCaption = null;
+let familyStoryTitle = null;
+let familyStoryContinue = null;
+
+// -----------------------------------------------------
+// STORY COLOURS
+// -----------------------------------------------------
+
+const storySkinMaterial = new THREE.MeshStandardMaterial({
+    color: 0xb87950,
+    roughness: 0.9
+});
+
+const cainRobeMaterial = new THREE.MeshStandardMaterial({
+    color: 0x987044,
+    roughness: 1
+});
+
+const abelRobeMaterial = new THREE.MeshStandardMaterial({
+    color: 0xb8c4a1,
+    roughness: 1
+});
+
+const sethRobeMaterial = new THREE.MeshStandardMaterial({
+    color: 0x718da8,
+    roughness: 1
+});
+
+const storyHairMaterial = new THREE.MeshStandardMaterial({
+    color: 0x49301f,
+    roughness: 1
+});
+
+// -----------------------------------------------------
+// CREATE STORY CHARACTER
+// -----------------------------------------------------
+
+function createStoryCharacter(name, robeMaterial) {
+    const character = new THREE.Group();
+
+    const bodyMesh = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.5, 1.05, 4, 8),
+        robeMaterial
+    );
+
+    bodyMesh.position.y = 1.3;
+    bodyMesh.castShadow = true;
+    character.add(bodyMesh);
+
+    const headMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.4, 12, 10),
+        storySkinMaterial
+    );
+
+    headMesh.position.y = 2.3;
+    headMesh.castShadow = true;
+    character.add(headMesh);
+
+    const hairMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(
+            0.43,
+            12,
+            8,
+            0,
+            Math.PI * 2,
+            0,
+            Math.PI / 2
+        ),
+        storyHairMaterial
+    );
+
+    hairMesh.position.y = 2.52;
+    character.add(hairMesh);
+
+    character.userData.characterName = name;
+    character.userData.walkTime = Math.random() * 5;
+
+    character.userData.arms = [];
+    character.userData.legs = [];
+
+    for (const side of [-1, 1]) {
+        const arm = new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.13, 0.65, 3, 6),
+            robeMaterial
+        );
+
+        arm.position.set(side * 0.58, 1.45, 0);
+        character.add(arm);
+
+        character.userData.arms.push(arm);
+
+        const leg = new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.15, 0.55, 3, 6),
+            new THREE.MeshStandardMaterial({
+                color: 0x76533b
+            })
+        );
+
+        leg.position.set(side * 0.2, 0.4, 0);
+        character.add(leg);
+
+        character.userData.legs.push(leg);
+    }
+
+    character.visible = false;
+
+    scene.add(character);
+
+    return character;
+}
+
+// -----------------------------------------------------
+// CREATE CAIN AND ABEL
+// -----------------------------------------------------
+
+function createCainAndAbel() {
+    if (!cain) {
+        cain = createStoryCharacter(
+            "Cain",
+            cainRobeMaterial
+        );
+    }
+
+    if (!abel) {
+        abel = createStoryCharacter(
+            "Abel",
+            abelRobeMaterial
+        );
+    }
+
+    cain.position.set(40, 0, 190);
+    abel.position.set(31, 0, 190);
+
+    cain.rotation.y = Math.PI;
+    abel.rotation.y = Math.PI;
+
+    cain.visible = false;
+    abel.visible = false;
+}
+
+// -----------------------------------------------------
+// CREATE SETH
+// -----------------------------------------------------
+
+function createSeth() {
+    if (seth) return;
+
+    seth = createStoryCharacter(
+        "Seth",
+        sethRobeMaterial
+    );
+
+    seth.position.set(5, 0, 155);
+    seth.visible = false;
+}
+
+// -----------------------------------------------------
+// CREATE A SHEPHERD'S STAFF
+// -----------------------------------------------------
+
+function createAbelClue() {
+    if (storyClue) return;
+
+    storyClue = new THREE.Group();
+
+    const staffMaterial = new THREE.MeshStandardMaterial({
+        color: 0x68452b
+    });
+
+    const staff = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+            0.09,
+            0.12,
+            2.4,
+            8
+        ),
+        staffMaterial
+    );
+
+    staff.position.y = 1.2;
+    staff.rotation.z = -0.12;
+
+    storyClue.add(staff);
+
+    const curvedTop = new THREE.Mesh(
+        new THREE.TorusGeometry(
+            0.28,
+            0.09,
+            8,
+            16,
+            Math.PI
+        ),
+        staffMaterial
+    );
+
+    curvedTop.position.set(0, 2.25, 0);
+    curvedTop.rotation.z = Math.PI;
+
+    storyClue.add(curvedTop);
+
+    storyClue.position.set(29, 0, 187);
+    storyClue.visible = false;
+
+    scene.add(storyClue);
+}
+
+// -----------------------------------------------------
+// INITIALISE STORY CHARACTERS
+// -----------------------------------------------------
+
+createCainAndAbel();
+createSeth();
+createAbelClue();
+
+// -----------------------------------------------------
+// FADE OVERLAY
+// -----------------------------------------------------
+
+function createStoryFade() {
+    if (storyFade) return;
+
+    storyFade = document.createElement("div");
+
+    Object.assign(storyFade.style, {
+        position: "fixed",
+        inset: "0",
+        background: "#000",
+        opacity: "0",
+        pointerEvents: "none",
+        zIndex: "20000",
+        transition: "opacity 1s ease",
+        display: "block"
+    });
+
+    document.body.appendChild(storyFade);
+}
+
+createStoryFade();
+
+// -----------------------------------------------------
+// FADE TO BLACK
+// -----------------------------------------------------
+
+function fadeStoryToBlack() {
+    return new Promise(resolve => {
+        if (!storyFade) createStoryFade();
+
+        storyFadeBusy = true;
+
+        storyFade.style.transition = "none";
+        storyFade.style.opacity = "0";
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                storyFade.style.transition =
+                    "opacity 1s ease";
+
+                storyFade.style.opacity = "1";
+
+                setTimeout(() => {
+                    resolve();
+                }, 1050);
+            });
+        });
+    });
+}
+
+// -----------------------------------------------------
+// FADE BACK INTO THE WORLD
+// -----------------------------------------------------
+
+function fadeStoryFromBlack() {
+    return new Promise(resolve => {
+        if (!storyFade) createStoryFade();
+
+        storyFade.style.transition = "none";
+        storyFade.style.opacity = "1";
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                storyFade.style.transition =
+                    "opacity 1s ease";
+
+                storyFade.style.opacity = "0";
+
+                setTimeout(() => {
+                    storyFadeBusy = false;
+                    resolve();
+                }, 1050);
+            });
+        });
+    });
+}
+
+// -----------------------------------------------------
+// STORY CUTSCENE OVERLAY
+// -----------------------------------------------------
+
+function createFamilyStoryOverlay(title, caption) {
+    if (cutsceneOverlay) {
+        cutsceneOverlay.remove();
+        cutsceneOverlay = null;
+    }
+
+    createCutsceneOverlay(title, caption);
+
+    familyStoryTitle =
+        cutsceneOverlay.querySelector("h1");
+
+    familyStoryCaption = cutsceneCaption;
+
+    if (skipCutsceneButton) {
+        skipCutsceneButton.textContent = "CONTINUE";
+    }
+
+    familyStoryContinue = skipCutsceneButton;
+
+    return cutsceneOverlay;
+}
+
+// -----------------------------------------------------
+// REMOVE STORY CUTSCENE
+// -----------------------------------------------------
+
+function removeFamilyStoryOverlay() {
+    if (cutsceneOverlay) {
+        cutsceneOverlay.remove();
+        cutsceneOverlay = null;
+    }
+
+    familyStoryTitle = null;
+    familyStoryCaption = null;
+    familyStoryContinue = null;
+}
+
+// -----------------------------------------------------
+// STORY CHARACTER WALK ANIMATION
+// -----------------------------------------------------
+
+function animateStoryCharacter(character, delta, speed = 5) {
+    if (!character || !character.visible) return;
+
+    character.userData.walkTime += delta * speed;
+
+    const movement = Math.sin(
+        character.userData.walkTime
+    );
+
+    const legs = character.userData.legs;
+    const arms = character.userData.arms;
+
+    legs[0].rotation.x = movement * 0.45;
+    legs[1].rotation.x = -movement * 0.45;
+
+    arms[0].rotation.x = -movement * 0.3;
+    arms[1].rotation.x = movement * 0.3;
+}
+
+// -----------------------------------------------------
+// STORY QUEST TEXT
+// -----------------------------------------------------
+
+function setFamilyStoryQuest(name, progress) {
+    if (questText) {
+        questText.textContent = name;
+    }
+
+    if (questProgress) {
+        questProgress.textContent = progress;
+    }
+
+    if (survivalHUD) {
+        survivalHUD.style.display = "none";
+    }
+}
+
+// -----------------------------------------------------
+// START THE NEXT CHAPTER
+// -----------------------------------------------------
+
+function beginFamilyStory() {
+    if (
+        familyStoryStarted ||
+        !survivalActive ||
+        survivalQuest < survivalQuests.length
+    ) return;
+
+    familyStoryStarted = true;
+    familyStoryStage = 0;
+
+    familyStoryCutsceneActive = true;
+    familyStoryCutsceneTime = 0;
+
+    playerObjectiveArrow.visible = false;
+    questArrow.visible = false;
+
+    if (eve) {
+        eve.visible = true;
+        eveTarget = null;
+    }
+
+    setFamilyStoryQuest(
+        "A New Generation",
+        "CHAPTER 3"
+    );
+
+    showMessage(
+        "Many years have passed since Adam and Eve left Eden..."
+    );
+
+    createFamilyStoryOverlay(
+        "A NEW GENERATION",
+        "Years pass in the wilderness. Adam and Eve raise a family, and their sons grow into men."
+    );
+
+    if (familyStoryContinue) {
+        familyStoryContinue.addEventListener(
+            "click",
+            finishFamilyIntroduction
+        );
+    }
+}
+
+// -----------------------------------------------------
+// END OF PART 1
+// PART 2 CONTINUES THE STORY
+// =====================================================
