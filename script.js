@@ -4453,7 +4453,314 @@ function beginFamilyStory() {
     }
 }
 
+/// =====================================================
+// PART 2: CAIN AND ABEL
+// =====================================================
+
 // -----------------------------------------------------
-// END OF PART 1
-// PART 2 CONTINUES THE STORY
+// FINISH FAMILY INTRODUCTION
+// -----------------------------------------------------
+
+function finishFamilyIntroduction() {
+    if (!familyStoryStarted) return;
+
+    familyStoryCutsceneActive = false;
+
+    removeFamilyStoryOverlay();
+
+    cain.visible = true;
+    abel.visible = true;
+
+    cain.position.set(40, 0, 190);
+    abel.position.set(31, 0, 190);
+
+    cain.rotation.y = Math.PI;
+    abel.rotation.y = Math.PI;
+
+    storyClue.visible = false;
+
+    player.position.set(35, 0, 205);
+    player.rotation.y = Math.PI;
+
+    familyStoryStage = 1;
+
+    setFamilyStoryQuest(
+        "Speak to Cain at the oasis",
+        "CHAPTER 3 - 1 / 6"
+    );
+
+    showMessage(
+        "Meet Cain and Abel, the sons of Adam and Eve."
+    );
+}
+
+// -----------------------------------------------------
+// CAIN'S FIRST DIALOGUE
+// -----------------------------------------------------
+
+const cainIntroductionDialogue = [
+    "Greetings. My name is Cain. I am Adam and Eve's eldest son.",
+    "I work the land and grow crops to provide food for my family.",
+    "My brother Abel is a shepherd. He spends his days looking after the flocks.",
+    "We both bring offerings to God, but things have become difficult between us.",
+    "I would rather not talk about it. You should speak to my brother."
+];
+
+// -----------------------------------------------------
+// ABEL'S DIALOGUE
+// -----------------------------------------------------
+
+const abelIntroductionDialogue = [
+    "Hello. I am Abel, Cain's younger brother.",
+    "I look after the sheep and make sure they have what they need.",
+    "I am grateful for the life God has given us.",
+    "Cain and I both bring offerings to God.",
+    "I hope my brother and I can always live in peace."
+];
+
+// -----------------------------------------------------
+// FIND THE NEAREST STORY CHARACTER
+// -----------------------------------------------------
+
+function getStoryCharacterDistance(character) {
+    if (!character || !character.visible) {
+        return Infinity;
+    }
+
+    return distance2D(
+        player.position.x,
+        player.position.z,
+        character.position.x,
+        character.position.z
+    );
+}
+
+// -----------------------------------------------------
+// SPEAK TO CAIN
+// -----------------------------------------------------
+
+function speakToCain() {
+    startDialogue(
+        "CAIN",
+        cainIntroductionDialogue,
+        () => {
+            familyStoryStage = 2;
+
+            setFamilyStoryQuest(
+                "Speak to Abel",
+                "CHAPTER 3 - 2 / 6"
+            );
+
+            showMessage(
+                "Cain seems troubled. Go and speak to Abel."
+            );
+        }
+    );
+}
+
+// -----------------------------------------------------
+// SPEAK TO ABEL
+// -----------------------------------------------------
+
+function speakToAbel() {
+    startDialogue(
+        "ABEL",
+        abelIntroductionDialogue,
+        () => {
+            familyStoryStage = 3;
+
+            setFamilyStoryQuest(
+                "Investigate the oasis",
+                "CHAPTER 3 - 3 / 6"
+            );
+
+            showMessage(
+                "Something has happened. Investigate the area."
+            );
+
+            // Abel is no longer available as an NPC.
+            // His scene is presented respectfully.
+            abel.visible = false;
+
+            storyClue.visible = true;
+        }
+    );
+}
+
+// -----------------------------------------------------
+// ABEL'S DISCOVERY SCENE
+// -----------------------------------------------------
+
+function discoverAbel() {
+    if (familyStoryStage !== 3) return;
+
+    familyStoryStage = 4;
+
+    storyClue.visible = false;
+
+    fadeStoryToBlack().then(async () => {
+        player.position.set(31, 0, 190);
+
+        if (cain) {
+            cain.position.set(40, 0, 190);
+        }
+
+        createFamilyStoryOverlay(
+            "A TRAGIC DISCOVERY",
+            "You discover that Abel is no longer among the living. The peaceful oasis has become a place of sorrow."
+        );
+
+        familyStoryCutsceneActive = true;
+
+        if (familyStoryContinue) {
+            familyStoryContinue.addEventListener(
+                "click",
+                finishAbelDiscovery
+            );
+        }
+
+        await fadeStoryFromBlack();
+    });
+}
+
+// -----------------------------------------------------
+// FINISH ABEL'S DISCOVERY
+// -----------------------------------------------------
+
+function finishAbelDiscovery() {
+    if (familyStoryStage !== 4) return;
+
+    familyStoryCutsceneActive = false;
+
+    removeFamilyStoryOverlay();
+
+    familyStoryStage = 5;
+
+    setFamilyStoryQuest(
+        "Confront Cain",
+        "CHAPTER 3 - 4 / 6"
+    );
+
+    showMessage(
+        "Find Cain. He may know what happened."
+    );
+
+    if (cain) {
+        cain.visible = true;
+        cain.position.set(40, 0, 190);
+    }
+}
+
+// -----------------------------------------------------
+// CAIN'S SECOND DIALOGUE
+// -----------------------------------------------------
+
+const cainConfrontationDialogue = [
+    "Why have you come back?",
+    "You want to know what happened to Abel?",
+    "I was angry with my brother. I allowed that anger to control me.",
+    "I have done something terrible, and I cannot undo it.",
+    "I do not know what will happen to me now."
+];
+
+// -----------------------------------------------------
+// GOD CONFRONTS CAIN
+// -----------------------------------------------------
+
+const godCainDialogue = [
+    "Cain, where is your brother Abel?",
+    "What have you done?",
+    "Your brother's blood cries out to Me from the ground.",
+    "You will no longer be able to work the land as you once did.",
+    "You will become a wanderer, travelling from place to place.",
+    "You must face the consequences of what you have done."
+];
+
+// -----------------------------------------------------
+// START CAIN CONFRONTATION
+// -----------------------------------------------------
+
+function confrontCain() {
+    startDialogue(
+        "CAIN",
+        cainConfrontationDialogue,
+        () => {
+            startDialogue(
+                "GOD",
+                godCainDialogue,
+                startCainExileCutscene
+            );
+        }
+    );
+}
+
+// -----------------------------------------------------
+// CAIN EXILE CUTSCENE
+// -----------------------------------------------------
+
+function startCainExileCutscene() {
+    familyStoryStage = 6;
+
+    familyStoryCutsceneActive = true;
+    familyStoryCutsceneTime = 0;
+
+    questArrow.visible = false;
+    playerObjectiveArrow.visible = false;
+
+    createFamilyStoryOverlay(
+        "CAIN IS SENT AWAY",
+        "Cain must leave his home and become a wanderer in the land."
+    );
+
+    if (familyStoryContinue) {
+        familyStoryContinue.addEventListener(
+            "click",
+            finishCainExileCutscene
+        );
+    }
+}
+
+// -----------------------------------------------------
+// FINISH CAIN EXILE
+// -----------------------------------------------------
+
+function finishCainExileCutscene() {
+    if (familyStoryStage !== 6) return;
+
+    familyStoryCutsceneActive = false;
+
+    removeFamilyStoryOverlay();
+
+    fadeStoryToBlack().then(async () => {
+        if (cain) {
+            cain.visible = true;
+            cain.position.set(-35, 0, 270);
+            cain.rotation.y = Math.PI;
+        }
+
+        player.position.set(35, 0, 205);
+
+        familyStoryStage = 7;
+
+        createFamilyStoryOverlay(
+            "A FAMILY REMEMBERS",
+            "Adam and Eve grieve for Abel. In time, God gives them another son."
+        );
+
+        familyStoryCutsceneActive = true;
+
+        if (familyStoryContinue) {
+            familyStoryContinue.addEventListener(
+                "click",
+                startSethCutscene
+            );
+        }
+
+        await fadeStoryFromBlack();
+    });
+}
+
+// -----------------------------------------------------
+// END OF PART 2
+// PART 3 INTRODUCES SETH AND THE FINAL CUTSCENE
 // =====================================================
