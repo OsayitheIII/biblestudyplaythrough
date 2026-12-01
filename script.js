@@ -3,6 +3,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 // =====================================================
 // BIBLE ADVENTURE: GENESIS
 // COMPLETE INTEGRATED VERSION
+// EDEN + EXILE + CONNECTED DESERT SURVIVAL
 // =====================================================
 
 // =====================================================
@@ -612,10 +613,6 @@ playerObjectiveArrow.position.set(0, 3.5, 0);
 player.add(playerObjectiveArrow);
 
 playerObjectiveArrow.visible = false;
-
-// FIX: Calculate the arrow's local rotation relative to Adam.
-// The arrow is a child of player, so Adam's rotation must be
-// subtracted from the world direction.
 
 function pointPlayerArrowAt(targetX, targetZ) {
     const dx = targetX - player.position.x;
@@ -1767,13 +1764,13 @@ window.addEventListener("keyup", event => {
 
 function canMoveTo(x, z) {
     if (survivalActive) {
-        if (x < -145 || x > 145) return false;
-        if (z < 115 || z > 575) return false;
+        // CHANGED:
+        // The player can now move north through the gate
+        // and back into Eden. The desert begins around z=110.
+        // The overlapping ground planes keep the transition connected.
 
-        if (
-            Math.abs(z - 112) < 2 &&
-            Math.abs(x) < 14
-        ) return false;
+        if (x < -145 || x > 145) return false;
+        if (z < 95 || z > 575) return false;
 
         for (const collider of desertColliders) {
             if (
@@ -1784,6 +1781,35 @@ function canMoveTo(x, z) {
                 ) < collider.radius + 0.8
             ) {
                 return false;
+            }
+        }
+
+        // Keep Eden trees and rocks solid if the player
+        // walks back through the gate into the Garden.
+
+        if (z < 115) {
+            for (const collider of treeColliders) {
+                if (
+                    distance2D(
+                        x, z,
+                        collider.x,
+                        collider.z
+                    ) < collider.radius + 0.8
+                ) {
+                    return false;
+                }
+            }
+
+            for (const collider of rockColliders) {
+                if (
+                    distance2D(
+                        x, z,
+                        collider.x,
+                        collider.z
+                    ) < collider.radius + 0.6
+                ) {
+                    return false;
+                }
             }
         }
 
@@ -1886,10 +1912,6 @@ function updatePlayerMovement(delta, animationTime) {
 
     const speed = 7;
 
-    // Correct camera-relative movement.
-    // Right input moves towards the RIGHT of the screen.
-    // Left input moves towards the LEFT of the screen.
-
     const moveX = (
         -input.forward * Math.sin(cameraYaw) +
         input.sideways * Math.cos(cameraYaw)
@@ -1980,6 +2002,8 @@ function updateAreaName() {
             area = "THE DEEP DESERT";
         } else if (z > 115) {
             area = "THE WILDERNESS";
+        } else {
+            area = "THE GARDEN GATE";
         }
     } else if (endingComplete && z > 90) {
         area = "OUTSIDE EDEN";
@@ -2118,8 +2142,6 @@ function interactWithEden() {
         endingComplete
     ) return;
 
-    // QUESTS 1-5
-
     if (questIndex < originalQuests.length) {
         const quest = originalQuests[questIndex];
 
@@ -2155,8 +2177,6 @@ function interactWithEden() {
 
         return;
     }
-
-    // QUESTS 6-8: EVE
 
     if (eveQuestStarted && !eveQuestComplete) {
         const distance = distance2D(
@@ -2205,8 +2225,6 @@ function interactWithEden() {
 
         return;
     }
-
-    // QUEST 10: SERPENT
 
     if (
         yearCutsceneComplete &&
@@ -2266,8 +2284,6 @@ function interactWithEden() {
 
         return;
     }
-
-    // QUEST 11: THE FALL
 
     if (temptationStarted && !endingComplete) {
         const distanceToEve = distance2D(
@@ -2382,10 +2398,15 @@ const survivalQuests = [
 
 // =====================================================
 // DESERT GROUND
+// FIXED: EXTENDED NORTH TO OVERLAP EDEN
 // =====================================================
 
+// Eden ground reaches z = 115.
+// This desert ground now begins at z = 95.
+// The two ground surfaces overlap by 20 units.
+
 const desertGround = new THREE.Mesh(
-    new THREE.PlaneGeometry(300, 450),
+    new THREE.PlaneGeometry(300, 480),
     sandMaterial
 );
 
@@ -2394,6 +2415,43 @@ desertGround.position.set(0, -0.1, 335);
 desertGround.receiveShadow = true;
 
 scene.add(desertGround);
+
+// =====================================================
+// SANDY TRANSITION PATH
+// CONNECTS EDEN GATE TO DESERT
+// =====================================================
+
+const desertEntrancePath = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 82),
+    new THREE.MeshStandardMaterial({
+        color: 0xcba46d,
+        roughness: 1
+    })
+);
+
+desertEntrancePath.rotation.x = -Math.PI / 2;
+desertEntrancePath.position.set(0, -0.025, 132);
+desertEntrancePath.receiveShadow = true;
+
+scene.add(desertEntrancePath);
+
+// Add smaller sandy edges so the entrance blends
+// into the desert instead of looking like a narrow strip.
+
+for (const side of [-1, 1]) {
+    const pathEdge = new THREE.Mesh(
+        new THREE.PlaneGeometry(8, 65),
+        new THREE.MeshStandardMaterial({
+            color: 0xd1ad78,
+            roughness: 1
+        })
+    );
+
+    pathEdge.rotation.x = -Math.PI / 2;
+    pathEdge.position.set(side * 15, -0.035, 142);
+
+    scene.add(pathEdge);
+}
 
 // =====================================================
 // EDEN GATES
@@ -2457,6 +2515,19 @@ for (let x = -12; x <= 12; x += 3) {
 
 gateGroup.add(gateBars);
 scene.add(gateGroup);
+
+// =====================================================
+// OPEN EDEN GATES
+// =====================================================
+
+function openEdenGates() {
+    if (!gateBars) return;
+
+    // Remove the bars visually so the entrance is open.
+    gateBars.visible = false;
+
+    showMessage("The gates of Eden have opened.");
+}
 
 // =====================================================
 // DESERT ROCKS
@@ -2785,7 +2856,6 @@ for (let i = 0; i < 3; i++) {
 
 // =====================================================
 // SURVIVAL HUD
-// FIXED: CENTRED AT BOTTOM OF SCREEN
 // =====================================================
 
 const survivalHUD = document.getElementById("survivalHUD");
@@ -2803,6 +2873,7 @@ if (survivalHUD) {
         zIndex: "1000"
     });
 }
+
 // =====================================================
 // SURVIVAL QUEST UI
 // =====================================================
@@ -2841,6 +2912,35 @@ function completeSurvivalQuest() {
     updateSurvivalQuest();
 
     showMessage("Survival quest completed!");
+}
+
+// =====================================================
+// SURVIVAL HUD UPDATE
+// =====================================================
+
+function updateSurvivalHUD() {
+    if (!survivalHUD) return;
+
+    survivalHUD.style.display = survivalActive ? "block" : "none";
+
+    const healthElement = document.getElementById("health");
+    const hungerElement = document.getElementById("hunger");
+    const resourceElement = document.getElementById("resources");
+
+    if (healthElement) {
+        healthElement.textContent =
+            `Health: ${Math.max(0, Math.round(survivalHealth))}`;
+    }
+
+    if (hungerElement) {
+        hungerElement.textContent =
+            `Hunger: ${Math.max(0, Math.round(survivalHunger))}`;
+    }
+
+    if (resourceElement) {
+        resourceElement.textContent =
+            `Wood: ${survivalResources.wood} | Stone: ${survivalResources.stone} | Food: ${survivalResources.food}`;
+    }
 }
 
 // =====================================================
@@ -3016,8 +3116,6 @@ function interactWithSurvival() {
         return;
     }
 
-    // Eat food when survival quests are complete.
-
     if (
         survivalResources.food > 0 &&
         survivalHunger < 100
@@ -3053,7 +3151,6 @@ function survivalRevival() {
     );
 
     player.position.set(0, 0, 160);
-
     player.position.y = 0;
 
     if (eve) {
@@ -3210,6 +3307,7 @@ function updateSurvival(delta, time) {
 function enterDesert() {
     survivalActive = true;
 
+    // Start just beyond the gate, on the connected sand path.
     player.position.set(0, 0, 130);
 
     eve.position.set(3, 0, 132);
@@ -3220,6 +3318,9 @@ function enterDesert() {
     player.rotation.y = Math.PI;
     eve.rotation.y = Math.PI;
 
+    // Open the entrance once the exile sequence is complete.
+    openEdenGates();
+
     scene.background.set(0xe7b978);
     scene.fog.color.set(0xe7b978);
 
@@ -3229,7 +3330,9 @@ function enterDesert() {
     sunlight.intensity = 2.1;
     sunlight.color.set(0xffd49a);
 
-    survivalHUD.style.display = "block";
+    if (survivalHUD) {
+        survivalHUD.style.display = "block";
+    }
 
     survivalQuest = 0;
     survivalHealth = 100;
@@ -3262,6 +3365,7 @@ function finishExileCutscene() {
         cutsceneOverlay = null;
     }
 
+    // The gate is opened and the player enters the connected desert.
     enterDesert();
 
     showMessage(
@@ -3451,7 +3555,9 @@ function startGame(event) {
     );
 }
 
+// =====================================================
 // FIXED MOBILE START BUTTON
+// =====================================================
 
 const startScreenElement = document.getElementById("startScreen");
 const startGameButton = document.getElementById("startButton");
@@ -3574,8 +3680,6 @@ function animate() {
 
         } else if (!dialoguePanel) {
 
-            // Movement
-
             if (!endingComplete || survivalActive) {
                 updatePlayerMovement(
                     delta,
@@ -3584,8 +3688,6 @@ function animate() {
 
                 updateJump(delta);
             }
-
-            // Eve AI
 
             if (!survivalActive) {
                 updateEve(delta);
@@ -3668,8 +3770,6 @@ function animate() {
                 questArrow.position.y =
                     0.3 + Math.sin(animationTime * 3) * 0.2;
 
-                // FIXED PLAYER OBJECTIVE ARROW
-
                 if (
                     objectiveX !== null &&
                     objectiveZ !== null
@@ -3697,16 +3797,12 @@ function animate() {
 
                 let objective = null;
 
-                // Explore wilderness
-
                 if (survivalQuest === 0) {
                     objective = {
                         x: 0,
                         z: 190
                     };
                 }
-
-                // Gather resources
 
                 if (
                     survivalQuest >= 1 &&
@@ -3753,8 +3849,6 @@ function animate() {
                     }
                 }
 
-                // Build campfire
-
                 if (survivalQuest === 4) {
                     objective = {
                         x: player.position.x,
@@ -3762,16 +3856,12 @@ function animate() {
                     };
                 }
 
-                // Build shelter
-
                 if (survivalQuest === 5) {
                     objective = {
                         x: player.position.x,
                         z: player.position.z
                     };
                 }
-
-                // Explore desert
 
                 if (survivalQuest === 6) {
                     objective = {
@@ -3795,7 +3885,6 @@ function animate() {
 
                     questArrow.rotation.y = 0;
 
-                    // FIXED: use the same direction helper in survival.
                     pointPlayerArrowAt(
                         objective.x,
                         objective.z
