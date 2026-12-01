@@ -613,6 +613,27 @@ player.add(playerObjectiveArrow);
 
 playerObjectiveArrow.visible = false;
 
+// FIX: Calculate the arrow's local rotation relative to Adam.
+// The arrow is a child of player, so Adam's rotation must be
+// subtracted from the world direction.
+
+function pointPlayerArrowAt(targetX, targetZ) {
+    const dx = targetX - player.position.x;
+    const dz = targetZ - player.position.z;
+
+    if (Math.hypot(dx, dz) < 0.1) {
+        playerObjectiveArrow.visible = false;
+        return;
+    }
+
+    const worldAngle = Math.atan2(dx, dz);
+
+    playerObjectiveArrow.rotation.y =
+        worldAngle - player.rotation.y;
+
+    playerObjectiveArrow.visible = true;
+}
+
 // =====================================================
 // ANIMALS IN EDEN
 // =====================================================
@@ -2764,29 +2785,33 @@ for (let i = 0; i < 3; i++) {
 
 // =====================================================
 // SURVIVAL HUD
+// FIXED: CENTRED AT TOP OF SCREEN
 // =====================================================
 
 const survivalHUD = document.createElement("div");
 
 Object.assign(survivalHUD.style, {
     position: "fixed",
-    top: "110px",
-    left: "12px",
-    width: "165px",
-    padding: "10px",
-    background: "rgba(20,20,20,0.75)",
+    top: "max(12px, env(safe-area-inset-top))",
+    left: "50%",
+    transform: "translateX(-50%)",
+    width: "min(260px, calc(100vw - 32px))",
+    boxSizing: "border-box",
+    padding: "10px 13px",
+    background: "rgba(20,20,20,0.82)",
     border: "1px solid #d8b477",
     borderRadius: "10px",
     color: "white",
     zIndex: "8",
     display: "none",
-    fontFamily: "Arial"
+    fontFamily: "Arial",
+    pointerEvents: "none"
 });
 
 survivalHUD.innerHTML = `
     <div style="margin-bottom:8px">
         HEALTH
-        <div style="height:10px;background:#555;border-radius:5px">
+        <div style="height:10px;background:#555;border-radius:5px;overflow:hidden">
             <div id="healthFill"
                 style="height:10px;width:100%;background:#c94c4c;border-radius:5px">
             </div>
@@ -2795,7 +2820,7 @@ survivalHUD.innerHTML = `
 
     <div>
         HUNGER
-        <div style="height:10px;background:#555;border-radius:5px">
+        <div style="height:10px;background:#555;border-radius:5px;overflow:hidden">
             <div id="hungerFill"
                 style="height:10px;width:100%;background:#d9a83d;border-radius:5px">
             </div>
@@ -2803,7 +2828,7 @@ survivalHUD.innerHTML = `
     </div>
 
     <div id="resourceText"
-        style="margin-top:10px;font-size:12px">
+        style="margin-top:10px;font-size:12px;text-align:center">
         Wood: 0 | Stone: 0 | Food: 0
     </div>
 `;
@@ -3500,6 +3525,7 @@ if (startScreenElement && startGameButton) {
 } else {
     console.error("Start screen or start button could not be found.");
 }
+
 // =====================================================
 // MAIN ANIMATION LOOP
 // ONE LOOP FOR BOTH CHAPTERS
@@ -3688,32 +3714,16 @@ function animate() {
                 questArrow.position.y =
                     0.3 + Math.sin(animationTime * 3) * 0.2;
 
-                // Player arrow
+                // FIXED PLAYER OBJECTIVE ARROW
 
                 if (
                     objectiveX !== null &&
                     objectiveZ !== null
                 ) {
-                    const directionX =
-                        objectiveX - player.position.x;
-
-                    const directionZ =
-                        objectiveZ - player.position.z;
-
-                    if (
-                        Math.hypot(
-                            directionX,
-                            directionZ
-                        ) > 0.1
-                    ) {
-                        playerObjectiveArrow.rotation.y =
-                            Math.atan2(
-                                directionX,
-                                directionZ
-                            );
-                    }
-
-                    playerObjectiveArrow.visible = true;
+                    pointPlayerArrowAt(
+                        objectiveX,
+                        objectiveZ
+                    );
 
                     playerObjectiveArrow.position.y =
                         3.5 +
@@ -3831,21 +3841,11 @@ function animate() {
 
                     questArrow.rotation.y = 0;
 
-                    const dx =
-                        objective.x - player.position.x;
-
-                    const dz =
-                        objective.z - player.position.z;
-
-                    if (Math.hypot(dx, dz) > 0.1) {
-                        playerObjectiveArrow.rotation.y =
-                            Math.atan2(dx, dz);
-
-                        playerObjectiveArrow.visible = true;
-
-                    } else {
-                        playerObjectiveArrow.visible = false;
-                    }
+                    // FIXED: use the same direction helper in survival.
+                    pointPlayerArrowAt(
+                        objective.x,
+                        objective.z
+                    );
 
                     playerObjectiveArrow.position.y =
                         3.5 +
