@@ -2785,20 +2785,24 @@ for (let i = 0; i < 3; i++) {
 
 // =====================================================
 // SURVIVAL HUD
-// FIXED: CENTRED AT TOP OF SCREEN
+// FIXED: CENTRED AT BOTTOM OF SCREEN
 // =====================================================
 
-Object.assign(survivalHUD.style, {
-    position: "fixed",
-    bottom: "max(20px, env(safe-area-inset-bottom))",
-    top: "auto",
-    left: "50%",
-    transform: "translateX(-50%)",
-    width: "min(260px, calc(100vw - 32px))",
-    boxSizing: "border-box",
-    padding: "10px",
-    zIndex: "1000"
-});
+const survivalHUD = document.getElementById("survivalHUD");
+
+if (survivalHUD) {
+    Object.assign(survivalHUD.style, {
+        position: "fixed",
+        bottom: "max(20px, env(safe-area-inset-bottom))",
+        top: "auto",
+        left: "50%",
+        transform: "translateX(-50%)",
+        width: "min(260px, calc(100vw - 32px))",
+        boxSizing: "border-box",
+        padding: "10px",
+        zIndex: "1000"
+    });
+}
 // =====================================================
 // SURVIVAL QUEST UI
 // =====================================================
