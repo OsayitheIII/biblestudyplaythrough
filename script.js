@@ -2788,67 +2788,17 @@ for (let i = 0; i < 3; i++) {
 // FIXED: CENTRED AT TOP OF SCREEN
 // =====================================================
 
-const survivalHUD = document.createElement("div");
-
 Object.assign(survivalHUD.style, {
     position: "fixed",
-    top: "max(12px, env(safe-area-inset-top))",
+    bottom: "max(20px, env(safe-area-inset-bottom))",
+    top: "auto",
     left: "50%",
     transform: "translateX(-50%)",
     width: "min(260px, calc(100vw - 32px))",
     boxSizing: "border-box",
-    padding: "10px 13px",
-    background: "rgba(20,20,20,0.82)",
-    border: "1px solid #d8b477",
-    borderRadius: "10px",
-    color: "white",
-    zIndex: "8",
-    display: "none",
-    fontFamily: "Arial",
-    pointerEvents: "none"
+    padding: "10px",
+    zIndex: "1000"
 });
-
-survivalHUD.innerHTML = `
-    <div style="margin-bottom:8px">
-        HEALTH
-        <div style="height:10px;background:#555;border-radius:5px;overflow:hidden">
-            <div id="healthFill"
-                style="height:10px;width:100%;background:#c94c4c;border-radius:5px">
-            </div>
-        </div>
-    </div>
-
-    <div>
-        HUNGER
-        <div style="height:10px;background:#555;border-radius:5px;overflow:hidden">
-            <div id="hungerFill"
-                style="height:10px;width:100%;background:#d9a83d;border-radius:5px">
-            </div>
-        </div>
-    </div>
-
-    <div id="resourceText"
-        style="margin-top:10px;font-size:12px;text-align:center">
-        Wood: 0 | Stone: 0 | Food: 0
-    </div>
-`;
-
-document.body.appendChild(survivalHUD);
-
-function updateSurvivalHUD() {
-    const healthFill = document.getElementById("healthFill");
-    const hungerFill = document.getElementById("hungerFill");
-    const resourceText = document.getElementById("resourceText");
-
-    if (!healthFill || !hungerFill || !resourceText) return;
-
-    healthFill.style.width = survivalHealth + "%";
-    hungerFill.style.width = survivalHunger + "%";
-
-    resourceText.textContent =
-        `Wood: ${survivalResources.wood} | Stone: ${survivalResources.stone} | Food: ${survivalResources.food}`;
-}
-
 // =====================================================
 // SURVIVAL QUEST UI
 // =====================================================
