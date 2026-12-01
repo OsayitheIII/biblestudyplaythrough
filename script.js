@@ -4226,4 +4226,1130 @@ createCainAndAbel();
 createSeth();
 createAbelClue();
 
-// -
+// -----------------------------------------------------
+// FADE OVERLAY
+// -----------------------------------------------------
+
+function createStoryFade() {
+    if (storyFade) return;
+
+    storyFade = document.createElement("div");
+
+    Object.assign(storyFade.style, {
+        position: "fixed",
+        inset: "0",
+        background: "#000",
+        opacity: "0",
+        pointerEvents: "none",
+        zIndex: "20000",
+        transition: "opacity 1s ease",
+        display: "block"
+    });
+
+    document.body.appendChild(storyFade);
+}
+
+createStoryFade();
+
+// -----------------------------------------------------
+// FADE TO BLACK
+// -----------------------------------------------------
+
+function fadeStoryToBlack() {
+    return new Promise(resolve => {
+        if (!storyFade) createStoryFade();
+
+        storyFadeBusy = true;
+
+        storyFade.style.transition = "none";
+        storyFade.style.opacity = "0";
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                storyFade.style.transition =
+                    "opacity 1s ease";
+
+                storyFade.style.opacity = "1";
+
+                setTimeout(() => {
+                    resolve();
+                }, 1050);
+            });
+        });
+    });
+}
+
+// -----------------------------------------------------
+// FADE BACK INTO THE WORLD
+// -----------------------------------------------------
+
+function fadeStoryFromBlack() {
+    return new Promise(resolve => {
+        if (!storyFade) createStoryFade();
+
+        storyFade.style.transition = "none";
+        storyFade.style.opacity = "1";
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                storyFade.style.transition =
+                    "opacity 1s ease";
+
+                storyFade.style.opacity = "0";
+
+                setTimeout(() => {
+                    storyFadeBusy = false;
+                    resolve();
+                }, 1050);
+            });
+        });
+    });
+}
+
+// -----------------------------------------------------
+// STORY CUTSCENE OVERLAY
+// -----------------------------------------------------
+
+function createFamilyStoryOverlay(title, caption) {
+    if (cutsceneOverlay) {
+        cutsceneOverlay.remove();
+        cutsceneOverlay = null;
+    }
+
+    createCutsceneOverlay(title, caption);
+
+    familyStoryTitle =
+        cutsceneOverlay.querySelector("h1");
+
+    familyStoryCaption = cutsceneCaption;
+
+    if (skipCutsceneButton) {
+        skipCutsceneButton.textContent = "CONTINUE";
+    }
+
+    familyStoryContinue = skipCutsceneButton;
+
+    return cutsceneOverlay;
+}
+
+// -----------------------------------------------------
+// REMOVE STORY CUTSCENE
+// -----------------------------------------------------
+
+function removeFamilyStoryOverlay() {
+    if (cutsceneOverlay) {
+        cutsceneOverlay.remove();
+        cutsceneOverlay = null;
+    }
+
+    familyStoryTitle = null;
+    familyStoryCaption = null;
+    familyStoryContinue = null;
+}
+
+// -----------------------------------------------------
+// STORY CHARACTER WALK ANIMATION
+// -----------------------------------------------------
+
+function animateStoryCharacter(character, delta, speed = 5) {
+    if (!character || !character.visible) return;
+
+    character.userData.walkTime += delta * speed;
+
+    const movement = Math.sin(
+        character.userData.walkTime
+    );
+
+    const legs = character.userData.legs;
+    const arms = character.userData.arms;
+
+    legs[0].rotation.x = movement * 0.45;
+    legs[1].rotation.x = -movement * 0.45;
+
+    arms[0].rotation.x = -movement * 0.3;
+    arms[1].rotation.x = movement * 0.3;
+}
+
+// -----------------------------------------------------
+// STORY QUEST TEXT
+// -----------------------------------------------------
+
+function setFamilyStoryQuest(name, progress) {
+    if (questText) {
+        questText.textContent = name;
+    }
+
+    if (questProgress) {
+        questProgress.textContent = progress;
+    }
+
+    if (survivalHUD) {
+        survivalHUD.style.display = "none";
+    }
+}
+
+// -----------------------------------------------------
+// START THE NEXT CHAPTER
+// -----------------------------------------------------
+
+function beginFamilyStory() {
+    if (
+        familyStoryStarted ||
+        !survivalActive ||
+        survivalQuest < survivalQuests.length
+    ) return;
+
+    familyStoryStarted = true;
+    familyStoryStage = 0;
+
+    familyStoryCutsceneActive = true;
+    familyStoryCutsceneTime = 0;
+
+    playerObjectiveArrow.visible = false;
+    questArrow.visible = false;
+
+    if (eve) {
+        eve.visible = true;
+        eveTarget = null;
+    }
+
+    setFamilyStoryQuest(
+        "A New Generation",
+        "CHAPTER 3"
+    );
+
+    showMessage(
+        "Many years have passed since Adam and Eve left Eden..."
+    );
+
+    createFamilyStoryOverlay(
+        "A NEW GENERATION",
+        "Years pass in the wilderness. Adam and Eve raise a family, and their sons grow into men."
+    );
+
+    if (familyStoryContinue) {
+        familyStoryContinue.addEventListener(
+            "click",
+            finishFamilyIntroduction
+        );
+    }
+}
+
+// =====================================================
+// PART 2: CAIN AND ABEL
+// =====================================================
+
+// -----------------------------------------------------
+// FINISH FAMILY INTRODUCTION
+// -----------------------------------------------------
+
+function finishFamilyIntroduction() {
+    if (!familyStoryStarted) return;
+
+    familyStoryCutsceneActive = false;
+
+    removeFamilyStoryOverlay();
+
+    cain.visible = true;
+    abel.visible = true;
+
+    cain.position.set(40, 0, 190);
+    abel.position.set(31, 0, 190);
+
+    cain.rotation.y = Math.PI;
+    abel.rotation.y = Math.PI;
+
+    storyClue.visible = false;
+
+    player.position.set(35, 0, 205);
+    player.rotation.y = Math.PI;
+
+    familyStoryStage = 1;
+
+    setFamilyStoryQuest(
+        "Speak to Cain at the oasis",
+        "CHAPTER 3 - 1 / 6"
+    );
+
+    showMessage(
+        "Meet Cain and Abel, the sons of Adam and Eve."
+    );
+}
+
+// -----------------------------------------------------
+// CAIN'S FIRST DIALOGUE
+// -----------------------------------------------------
+
+const cainIntroductionDialogue = [
+    "Greetings. My name is Cain. I am Adam and Eve's eldest son.",
+    "I work the land and grow crops to provide food for my family.",
+    "My brother Abel is a shepherd. He spends his days looking after the flocks.",
+    "We both bring offerings to God, but things have become difficult between us.",
+    "I would rather not talk about it. You should speak to my brother."
+];
+
+// -----------------------------------------------------
+// ABEL'S DIALOGUE
+// -----------------------------------------------------
+
+const abelIntroductionDialogue = [
+    "Hello. I am Abel, Cain's younger brother.",
+    "I look after the sheep and make sure they have what they need.",
+    "I am grateful for the life God has given us.",
+    "Cain and I both bring offerings to God.",
+    "I hope my brother and I can always live in peace."
+];
+
+// -----------------------------------------------------
+// FIND THE NEAREST STORY CHARACTER
+// -----------------------------------------------------
+
+function getStoryCharacterDistance(character) {
+    if (!character || !character.visible) {
+        return Infinity;
+    }
+
+    return distance2D(
+        player.position.x,
+        player.position.z,
+        character.position.x,
+        character.position.z
+    );
+}
+
+// -----------------------------------------------------
+// SPEAK TO CAIN
+// -----------------------------------------------------
+
+function speakToCain() {
+    startDialogue(
+        "CAIN",
+        cainIntroductionDialogue,
+        () => {
+            familyStoryStage = 2;
+
+            setFamilyStoryQuest(
+                "Speak to Abel",
+                "CHAPTER 3 - 2 / 6"
+            );
+
+            showMessage(
+                "Cain seems troubled. Go and speak to Abel."
+            );
+        }
+    );
+}
+
+// -----------------------------------------------------
+// SPEAK TO ABEL
+// -----------------------------------------------------
+
+function speakToAbel() {
+    startDialogue(
+        "ABEL",
+        abelIntroductionDialogue,
+        () => {
+            familyStoryStage = 3;
+
+            setFamilyStoryQuest(
+                "Investigate the oasis",
+                "CHAPTER 3 - 3 / 6"
+            );
+
+            showMessage(
+                "Something has happened. Investigate the area."
+            );
+
+            // Abel is no longer available as an NPC.
+            // His scene is presented respectfully.
+            abel.visible = false;
+
+            storyClue.visible = true;
+        }
+    );
+}
+
+// -----------------------------------------------------
+// ABEL'S DISCOVERY SCENE
+// -----------------------------------------------------
+
+function discoverAbel() {
+    if (familyStoryStage !== 3) return;
+
+    familyStoryStage = 4;
+
+    storyClue.visible = false;
+
+    fadeStoryToBlack().then(async () => {
+        player.position.set(31, 0, 190);
+
+        if (cain) {
+            cain.position.set(40, 0, 190);
+        }
+
+        createFamilyStoryOverlay(
+            "A TRAGIC DISCOVERY",
+            "You discover that Abel is no longer among the living. The peaceful oasis has become a place of sorrow."
+        );
+
+        familyStoryCutsceneActive = true;
+
+        if (familyStoryContinue) {
+            familyStoryContinue.addEventListener(
+                "click",
+                finishAbelDiscovery
+            );
+        }
+
+        await fadeStoryFromBlack();
+    });
+}
+
+// -----------------------------------------------------
+// FINISH ABEL'S DISCOVERY
+// -----------------------------------------------------
+
+function finishAbelDiscovery() {
+    if (familyStoryStage !== 4) return;
+
+    familyStoryCutsceneActive = false;
+
+    removeFamilyStoryOverlay();
+
+    familyStoryStage = 5;
+
+    setFamilyStoryQuest(
+        "Confront Cain",
+        "CHAPTER 3 - 4 / 6"
+    );
+
+    showMessage(
+        "Find Cain. He may know what happened."
+    );
+
+    if (cain) {
+        cain.visible = true;
+        cain.position.set(40, 0, 190);
+    }
+}
+
+// -----------------------------------------------------
+// CAIN'S SECOND DIALOGUE
+// -----------------------------------------------------
+
+const cainConfrontationDialogue = [
+    "Why have you come back?",
+    "You want to know what happened to Abel?",
+    "I was angry with my brother. I allowed that anger to control me.",
+    "I have done something terrible, and I cannot undo it.",
+    "I do not know what will happen to me now."
+];
+
+// -----------------------------------------------------
+// GOD CONFRONTS CAIN
+// -----------------------------------------------------
+
+const godCainDialogue = [
+    "Cain, where is your brother Abel?",
+    "What have you done?",
+    "Your brother's blood cries out to Me from the ground.",
+    "You will no longer be able to work the land as you once did.",
+    "You will become a wanderer, travelling from place to place.",
+    "You must face the consequences of what you have done."
+];
+
+// -----------------------------------------------------
+// START CAIN CONFRONTATION
+// -----------------------------------------------------
+
+function confrontCain() {
+    startDialogue(
+        "CAIN",
+        cainConfrontationDialogue,
+        () => {
+            startDialogue(
+                "GOD",
+                godCainDialogue,
+                startCainExileCutscene
+            );
+        }
+    );
+}
+
+// -----------------------------------------------------
+// CAIN EXILE CUTSCENE
+// -----------------------------------------------------
+
+function startCainExileCutscene() {
+    familyStoryStage = 6;
+
+    familyStoryCutsceneActive = true;
+    familyStoryCutsceneTime = 0;
+
+    questArrow.visible = false;
+    playerObjectiveArrow.visible = false;
+
+    createFamilyStoryOverlay(
+        "CAIN IS SENT AWAY",
+        "Cain must leave his home and become a wanderer in the land."
+    );
+
+    if (familyStoryContinue) {
+        familyStoryContinue.addEventListener(
+            "click",
+            finishCainExileCutscene
+        );
+    }
+}
+
+// -----------------------------------------------------
+// FINISH CAIN EXILE
+// -----------------------------------------------------
+
+function finishCainExileCutscene() {
+    if (familyStoryStage !== 6) return;
+
+    familyStoryCutsceneActive = false;
+
+    removeFamilyStoryOverlay();
+
+    fadeStoryToBlack().then(async () => {
+        if (cain) {
+            cain.visible = true;
+            cain.position.set(-35, 0, 270);
+            cain.rotation.y = Math.PI;
+        }
+
+        player.position.set(35, 0, 205);
+
+        familyStoryStage = 7;
+
+        createFamilyStoryOverlay(
+            "A FAMILY REMEMBERS",
+            "Adam and Eve grieve for Abel. In time, God gives them another son."
+        );
+
+        familyStoryCutsceneActive = true;
+
+        if (familyStoryContinue) {
+            familyStoryContinue.addEventListener(
+                "click",
+                startSethCutscene
+            );
+        }
+
+        await fadeStoryFromBlack();
+    });
+}
+
+// =====================================================
+// PART 3: SETH AND THE ENDING
+// =====================================================
+
+// -----------------------------------------------------
+// SETH CUTSCENE
+// -----------------------------------------------------
+
+function startSethCutscene() {
+    if (familyStoryStage !== 7) return;
+
+    removeFamilyStoryOverlay();
+
+    familyStoryCutsceneActive = true;
+    familyStoryCutsceneTime = 0;
+
+    if (cain) {
+        cain.visible = false;
+    }
+
+    if (seth) {
+        seth.visible = true;
+        seth.position.set(5, 0, 155);
+        seth.scale.setScalar(0.25);
+    }
+
+    createFamilyStoryOverlay(
+        "THE BIRTH OF SETH",
+        "Adam and Eve have another son, whom they name Seth. He is born after the loss of Abel."
+    );
+
+    if (familyStoryContinue) {
+        familyStoryContinue.addEventListener(
+            "click",
+            finishSethCutscene
+        );
+    }
+}
+
+// -----------------------------------------------------
+// FINISH SETH CUTSCENE
+// -----------------------------------------------------
+
+function finishSethCutscene() {
+    if (familyStoryStage !== 7) return;
+
+    familyStoryCutsceneActive = false;
+
+    removeFamilyStoryOverlay();
+
+    fadeStoryToBlack().then(async () => {
+        createFamilyStoryOverlay(
+            "A NEW GENERATION GROWS",
+            "Seth grows into a man and begins a new chapter in Adam and Eve's family."
+        );
+
+        if (seth) {
+            seth.visible = true;
+            seth.scale.setScalar(1);
+            seth.position.set(5, 0, 155);
+        }
+
+        if (eve) {
+            eve.visible = true;
+            eve.position.set(-3, 0, 155);
+        }
+
+        player.position.set(0, 0, 165);
+
+        if (familyStoryContinue) {
+            familyStoryContinue.addEventListener(
+                "click",
+                finishFamilyStory
+            );
+        }
+
+        await fadeStoryFromBlack();
+    });
+}
+
+// -----------------------------------------------------
+// FINAL STORY SCREEN
+// -----------------------------------------------------
+
+function finishFamilyStory() {
+    if (familyStoryFinaleShown) return;
+
+    familyStoryFinaleShown = true;
+    familyStoryCutsceneActive = false;
+
+    removeFamilyStoryOverlay();
+
+    fadeStoryToBlack().then(async () => {
+        if (seth) {
+            seth.visible = true;
+            seth.scale.setScalar(1);
+        }
+
+        createFamilyStoryOverlay(
+            "THE STORY CONTINUES",
+            "The family of Adam and Eve continues through Seth. A new generation begins, and the story of humanity carries on."
+        );
+
+        if (familyStoryContinue) {
+            familyStoryContinue.textContent = "FINISH";
+            familyStoryContinue.addEventListener(
+                "click",
+                showFamilyFinalMenu
+            );
+        }
+
+        await fadeStoryFromBlack();
+    });
+}
+
+// -----------------------------------------------------
+// FINAL MENU
+// -----------------------------------------------------
+
+function showFamilyFinalMenu() {
+    removeFamilyStoryOverlay();
+
+    if (storyFade) {
+        storyFade.style.opacity = "0";
+    }
+
+    familyStoryCutsceneActive = false;
+
+    if (survivalHUD) {
+        survivalHUD.style.display = "none";
+    }
+
+    if (gameUI) {
+        gameUI.style.display = "none";
+    }
+
+    if (questArrow) {
+        questArrow.visible = false;
+    }
+
+    if (playerObjectiveArrow) {
+        playerObjectiveArrow.visible = false;
+    }
+
+    const finalMenu = document.createElement("div");
+
+    Object.assign(finalMenu.style, {
+        position: "fixed",
+        inset: "0",
+        zIndex: "21000",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        alignItems: "center",
+        padding: "25px",
+        boxSizing: "border-box",
+        background: "linear-gradient(145deg, #182d28, #293b2d 55%, #59452b)",
+        color: "white",
+        textAlign: "center",
+        fontFamily: "Georgia, serif"
+    });
+
+    const heading = document.createElement("h1");
+
+    heading.textContent = "BIBLE ADVENTURE";
+    heading.style.color = "#f5d27a";
+    heading.style.fontSize = "clamp(28px, 7vw, 48px)";
+    heading.style.textShadow = "0 3px 12px #000";
+    heading.style.marginBottom = "5px";
+
+    const subtitle = document.createElement("h2");
+
+    subtitle.textContent = "GENESIS";
+    subtitle.style.letterSpacing = "8px";
+    subtitle.style.fontSize = "20px";
+    subtitle.style.color = "#e5c16b";
+
+    const description = document.createElement("p");
+
+    description.textContent =
+        "You have completed the story of Eden, exile and the first family.";
+
+    Object.assign(description.style, {
+        maxWidth: "420px",
+        lineHeight: "1.7",
+        fontSize: "16px",
+        margin: "18px 0 30px"
+    });
+
+    function makeFinalButton(label, colour) {
+        const button = document.createElement("button");
+
+        button.textContent = label;
+
+        Object.assign(button.style, {
+            width: "min(280px, 85vw)",
+            padding: "16px",
+            margin: "9px",
+            borderRadius: "10px",
+            border: "2px solid #f5d27a",
+            background: colour,
+            color: "white",
+            fontSize: "16px",
+            fontWeight: "bold",
+            fontFamily: "Georgia, serif",
+            cursor: "pointer",
+            touchAction: "manipulation"
+        });
+
+        return button;
+    }
+
+    const restartButton = makeFinalButton(
+        "RESTART GAME",
+        "#a97728"
+    );
+
+    const menuButton = makeFinalButton(
+        "MAIN MENU",
+        "#416b4b"
+    );
+
+    restartButton.addEventListener("click", () => {
+        window.location.reload();
+    });
+
+    menuButton.addEventListener("click", () => {
+        // Reloading returns the game to its original title screen.
+        window.location.reload();
+    });
+
+    finalMenu.appendChild(heading);
+    finalMenu.appendChild(subtitle);
+    finalMenu.appendChild(description);
+    finalMenu.appendChild(restartButton);
+    finalMenu.appendChild(menuButton);
+
+    document.body.appendChild(finalMenu);
+}
+
+// -----------------------------------------------------
+// STORY QUEST ARROW TARGETS
+// -----------------------------------------------------
+
+function getFamilyStoryTarget() {
+    if (!familyStoryStarted) return null;
+
+    if (familyStoryStage === 1) {
+        return cain
+            ? { x: cain.position.x, z: cain.position.z }
+            : null;
+    }
+
+    if (familyStoryStage === 2) {
+        return abel
+            ? { x: abel.position.x, z: abel.position.z }
+            : null;
+    }
+
+    if (familyStoryStage === 3) {
+        return { x: 29, z: 187 };
+    }
+
+    if (familyStoryStage === 5) {
+        return cain
+            ? { x: cain.position.x, z: cain.position.z }
+            : null;
+    }
+
+    return null;
+}
+
+// -----------------------------------------------------
+// STORY QUEST LABELS
+// -----------------------------------------------------
+
+function updateFamilyStoryQuest() {
+    if (!familyStoryStarted) return;
+
+    const labels = {
+        1: "Speak to Cain at the oasis",
+        2: "Speak to Abel",
+        3: "Investigate the oasis",
+        4: "Discover what happened",
+        5: "Confront Cain",
+        6: "Cain is sent away",
+        7: "Discover the story of Seth"
+    };
+
+    const progress = {
+        1: "CHAPTER 3 - 1 / 6",
+        2: "CHAPTER 3 - 2 / 6",
+        3: "CHAPTER 3 - 3 / 6",
+        4: "CHAPTER 3 - 3 / 6",
+        5: "CHAPTER 3 - 4 / 6",
+        6: "CHAPTER 3 - 5 / 6",
+        7: "CHAPTER 3 - 6 / 6"
+    };
+
+    if (labels[familyStoryStage]) {
+        setFamilyStoryQuest(
+            labels[familyStoryStage],
+            progress[familyStoryStage]
+        );
+    }
+}
+
+// =====================================================
+// PART 4: INTEGRATION WITH THE EXISTING GAME
+// =====================================================
+
+// -----------------------------------------------------
+// PRESERVE ORIGINAL FUNCTIONS
+// -----------------------------------------------------
+
+const originalUpdateSurvival = updateSurvival;
+const originalInteractWithSurvival = interactWithSurvival;
+const originalUpdatePlayerMovement = updatePlayerMovement;
+const originalUpdateJump = updateJump;
+
+// -----------------------------------------------------
+// STORY MOVEMENT CONTROL
+// -----------------------------------------------------
+
+updatePlayerMovement = function(delta, animationTime) {
+    if (familyStoryCutsceneActive) return;
+
+    originalUpdatePlayerMovement(delta, animationTime);
+};
+
+updateJump = function(delta) {
+    if (familyStoryCutsceneActive) return;
+
+    originalUpdateJump(delta);
+};
+
+// -----------------------------------------------------
+// CONNECT STORY TO SURVIVAL PROGRESSION
+// -----------------------------------------------------
+
+updateSurvival = function(delta, time) {
+
+    // Stop survival draining while story cutscenes play.
+    if (familyStoryCutsceneActive) return;
+
+    // Once the new chapter begins, survival is complete.
+    if (familyStoryStarted) {
+        animateStoryCharacter(cain, delta, 3);
+        animateStoryCharacter(abel, delta, 3);
+        animateStoryCharacter(seth, delta, 3);
+
+        updateFamilyStoryQuest();
+
+        return;
+    }
+
+    // Run the original survival system.
+    originalUpdateSurvival(delta, time);
+
+    // Begin the next chapter after the final survival quest.
+    if (
+        survivalActive &&
+        survivalQuest >= survivalQuests.length &&
+        !familyStoryStarted
+    ) {
+        beginFamilyStory();
+    }
+};
+
+// -----------------------------------------------------
+// STORY INTERACTION HANDLER
+// -----------------------------------------------------
+
+function handleFamilyStoryInteraction() {
+
+    if (!familyStoryStarted) return;
+
+    if (familyStoryCutsceneActive) return;
+
+    const cainDistance =
+        getStoryCharacterDistance(cain);
+
+    const abelDistance =
+        getStoryCharacterDistance(abel);
+
+    // STAGE 1: SPEAK TO CAIN
+
+    if (familyStoryStage === 1) {
+
+        if (cainDistance <= 5) {
+            speakToCain();
+        } else {
+            showMessage("Find Cain at the oasis.");
+        }
+
+        return;
+    }
+
+    // STAGE 2: SPEAK TO ABEL
+
+    if (familyStoryStage === 2) {
+
+        if (abelDistance <= 5) {
+            speakToAbel();
+        } else {
+            showMessage("Find Abel near the oasis.");
+        }
+
+        return;
+    }
+
+    // STAGE 3: INVESTIGATE THE OASIS
+
+    if (familyStoryStage === 3) {
+
+        const distance = distance2D(
+            player.position.x,
+            player.position.z,
+            29,
+            187
+        );
+
+        if (distance <= 5) {
+            discoverAbel();
+        } else {
+            showMessage(
+                "Look around the oasis for clues."
+            );
+        }
+
+        return;
+    }
+
+    // STAGE 5: CONFRONT CAIN
+
+    if (familyStoryStage === 5) {
+
+        if (cainDistance <= 5) {
+            confrontCain();
+        } else {
+            showMessage("Find Cain and speak to him.");
+        }
+
+        return;
+    }
+
+    showMessage(
+        "Continue the story to discover what happens next."
+    );
+}
+
+// -----------------------------------------------------
+// REPLACE SURVIVAL INTERACTION
+// -----------------------------------------------------
+
+interactWithSurvival = function() {
+
+    if (!survivalActive) return;
+
+    if (familyStoryStarted) {
+        handleFamilyStoryInteraction();
+        return;
+    }
+
+    originalInteractWithSurvival();
+};
+
+// -----------------------------------------------------
+// STORY QUEST ARROW AND PRESENTATION
+// -----------------------------------------------------
+
+function updateFamilyStoryPresentation() {
+
+    if (!familyStoryStarted) return;
+
+    updateFamilyStoryQuest();
+
+    const target = getFamilyStoryTarget();
+
+    if (
+        target &&
+        !familyStoryCutsceneActive &&
+        !dialoguePanel &&
+        !familyStoryFinaleShown
+    ) {
+
+        questArrow.visible = true;
+
+        questArrow.position.set(
+            target.x,
+            0.3 + Math.sin(animationTime * 3) * 0.2,
+            target.z
+        );
+
+        pointPlayerArrowAt(
+            target.x,
+            target.z
+        );
+
+        playerObjectiveArrow.visible = true;
+
+        playerObjectiveArrow.position.y =
+            3.5 + Math.sin(animationTime * 3) * 0.12;
+
+    } else {
+
+        questArrow.visible = false;
+        playerObjectiveArrow.visible = false;
+    }
+}
+
+// -----------------------------------------------------
+// MAKE STORY ARROWS UPDATE BEFORE RENDERING
+// -----------------------------------------------------
+
+const originalRendererRender = renderer.render.bind(renderer);
+
+renderer.render = function(renderScene, renderCamera) {
+
+    updateFamilyStoryPresentation();
+
+    originalRendererRender(
+        renderScene,
+        renderCamera
+    );
+};
+
+// -----------------------------------------------------
+// KEEP STORY CHARACTERS ANIMATED
+// -----------------------------------------------------
+
+function updateFamilyCharacters(delta) {
+
+    if (!familyStoryStarted) return;
+
+    if (!familyStoryCutsceneActive) {
+        animateStoryCharacter(cain, delta, 3);
+        animateStoryCharacter(abel, delta, 3);
+        animateStoryCharacter(seth, delta, 3);
+    }
+}
+
+// -----------------------------------------------------
+// STORY CHARACTER VISIBILITY
+// -----------------------------------------------------
+
+function hideAllStoryCharacters() {
+
+    if (cain) cain.visible = false;
+    if (abel) abel.visible = false;
+    if (seth) seth.visible = false;
+
+    if (storyClue) storyClue.visible = false;
+}
+
+// -----------------------------------------------------
+// FINAL SAFETY CHECKS
+// -----------------------------------------------------
+
+function checkFamilyStoryState() {
+
+    if (!familyStoryStarted) return;
+
+    if (familyStoryFinaleShown) {
+        questArrow.visible = false;
+        playerObjectiveArrow.visible = false;
+        return;
+    }
+
+    if (familyStoryCutsceneActive) {
+        questArrow.visible = false;
+        playerObjectiveArrow.visible = false;
+    }
+}
+
+// -----------------------------------------------------
+// WRAP THE EXISTING ANIMATION LOOP
+// -----------------------------------------------------
+
+// The original animation loop is already running.
+// This wrapper adds character animation without
+// creating another renderer or another animation loop.
+
+const originalUpdateAreaName = updateAreaName;
+
+updateAreaName = function() {
+
+    if (familyStoryStarted) {
+        if (familyStoryStage >= 1) {
+            lastArea = "THE OASIS";
+        }
+
+        return;
+    }
+
+    originalUpdateAreaName();
+};
+
+// -----------------------------------------------------
+// COMPLETE THE INTEGRATION
+// -----------------------------------------------------
+
+if (survivalHUD) {
+    survivalHUD.style.display = "none";
+}
+
+updateQuestUI();
+
+console.log(
+    "Bible Adventure: Genesis Chapter 3 successfully connected."
+);
